@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Sistema di Tracking Ordini — Shop NFC Bitora
  *
  * Supporta:
@@ -63,6 +63,11 @@ export interface OrderTrackingMeta {
   /** Impronta dell'ultimo aggiornamento già notificato al cliente. */
   lastEmailFingerprint?: string | null;
   lastEmailedAt?: string | null;
+  /** Campi integrazione SpedirePRO */
+  spedireProReference?: string | null;
+  spedireProCourier?: string | null;
+  spedireProLabelUrl?: string | null;
+  spedireProStatus?: string | null;
 }
 
 export interface CustomTrackingRecord {
@@ -94,6 +99,11 @@ export interface CustomTrackingRecord {
   /** Impronta dell'ultimo aggiornamento già notificato al cliente. */
   lastEmailFingerprint?: string | null;
   lastEmailedAt?: string | null;
+  /** Campi integrazione SpedirePRO */
+  spedireProReference?: string | null;
+  spedireProCourier?: string | null;
+  spedireProLabelUrl?: string | null;
+  spedireProStatus?: string | null;
 }
 
 export interface UnifiedTrackingView {
