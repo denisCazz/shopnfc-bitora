@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useTransition } from "react";
 import {
@@ -15,6 +15,12 @@ import {
 } from "lucide-react";
 import { saveShippingSettings } from "@/app/admin/actions/shipping";
 import type { ShippingConfig, ShippingZone, ShippingTier } from "@/lib/shipping";
+import {
+  DEFAULT_SPEDIREPRO_CONFIG,
+  type SpedireProConfig,
+  type SpedireProWebhookLogEntry,
+} from "@/lib/spedirepro";
+import { SpedireProConfigSection } from "@/components/admin/SpedireProConfigSection";
 
 // ─── Small UI helpers ─────────────────────────────────────────────────────────
 
@@ -212,8 +218,12 @@ const ZONE_ICONS: Record<ShippingZone, React.ElementType> = {
 
 export default function ShippingAdminClient({
   initialConfig,
+  initialSpedireProConfig = DEFAULT_SPEDIREPRO_CONFIG,
+  initialSpedireProLogs = [],
 }: {
   initialConfig: ShippingConfig;
+  initialSpedireProConfig?: SpedireProConfig;
+  initialSpedireProLogs?: SpedireProWebhookLogEntry[];
 }) {
   const [config, setConfig] = useState<ShippingConfig>(
     JSON.parse(JSON.stringify(initialConfig))
@@ -238,6 +248,11 @@ export default function ShippingAdminClient({
 
   return (
     <div className="p-6 max-w-4xl mx-auto space-y-6">
+      <SpedireProConfigSection
+        initialConfig={initialSpedireProConfig}
+        initialLogs={initialSpedireProLogs}
+      />
+
       <div className="flex items-start gap-2 p-3 rounded-xl bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-sm text-slate-700 dark:text-slate-300">
         <Info className="w-4 h-4 shrink-0 mt-0.5" />
         <span>

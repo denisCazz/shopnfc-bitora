@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useRef, useState, useTransition } from "react";
 import Link from "next/link";
@@ -40,6 +40,10 @@ import {
   updateWebsiteOrderTracking,
 } from "@/app/admin/actions/tracking";
 import { formatOrderNumber } from "@/lib/order-number";
+import {
+  SpedireProShipmentModal,
+  type SpedireProModalTarget,
+} from "@/components/admin/SpedireProShipmentModal";
 
 interface WebsiteOrderRow {
   id: number;
@@ -145,6 +149,8 @@ export default function TrackingAdminClient({
   const [search, setSearch] = useState("");
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const [emailSentCode, setEmailSentCode] = useState<string | null>(null);
+  const [spedireProTarget, setSpedireProTarget] =
+    useState<SpedireProModalTarget | null>(null);
   const [isPending, startTransition] = useTransition();
   const notifyLock = useRef(false);
 
@@ -925,6 +931,43 @@ export default function TrackingAdminClient({
 
                       <button
                         type="button"
+                        onClick={() =>
+                          setSpedireProTarget({
+                            targetType: "custom",
+                            customCode: item.code,
+                            displayCode: item.code,
+                            initialReceiver: {
+                              name: item.customerName,
+                              company: item.customerCompany || "",
+                              street: "",
+                              city: item.shippingCity || "",
+                              postcode: "",
+                              province: "",
+                              country:
+                                item.shippingCountry?.toLowerCase() === "italia"
+                                  ? "IT"
+                                  : item.shippingCountry || "IT",
+                              phone: item.customerPhone || "",
+                              email: item.customerEmail || "",
+                            },
+                            existingReference: item.spedireProReference,
+                            existingTrackingNumber: item.carrierTrackingNumber,
+                            existingLabelUrl: item.spedireProLabelUrl,
+                            existingCourier: item.spedireProCourier,
+                            itemsSummary: item.itemsSummary,
+                          })
+                        }
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-purple-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-purple-700 transition"
+                        title="Crea spedizione o scarica etichetta PDF su SpedirePRO"
+                      >
+                        <Truck className="w-3.5 h-3.5" />
+                        {item.spedireProReference
+                          ? `SpedirePRO (${item.spedireProReference})`
+                          : "SpedirePRO"}
+                      </button>
+
+                      <button
+                        type="button"
                         onClick={() => openEditForm(item)}
                         className="p-1.5 rounded-lg border border-border hover:bg-surface-hover text-muted hover:text-foreground"
                         title="Modifica dettagli"
@@ -1043,6 +1086,18 @@ export default function TrackingAdminClient({
             const cust = getCustomerInfo(order);
             const meta = metaMap[String(order.id)];
             const orderCode = formatOrderNumber(order.id);
+            const ship = (order.shipping_address || {}) as {
+              name?: string;
+              address?: string;
+              city?: string;
+              zip?: string;
+              province?: string;
+              country?: string;
+              phone?: string;
+            };
+            const bill = (order.billing_address || {}) as {
+              company?: string;
+            };
             return (
               <WebsiteOrderTrackingCard
                 key={order.id}
@@ -1050,6 +1105,35 @@ export default function TrackingAdminClient({
                 orderCode={orderCode}
                 customer={cust}
                 meta={meta}
+                onOpenSpedirePro={() =>
+                  setSpedireProTarget({
+                    targetType: "website",
+                    orderId: order.id,
+                    displayCode: `#${orderCode}`,
+                    initialReceiver: {
+                      name: ship.name || cust.name,
+                      company: bill.company || "",
+                      street: ship.address || "",
+                      city: ship.city || "",
+                      postcode: ship.zip || "",
+                      province: (ship.province || "").toUpperCase(),
+                      country:
+                        !ship.country ||
+                        ship.country.toLowerCase() === "italia" ||
+                        ship.country.toUpperCase() === "IT"
+                          ? "IT"
+                          : ship.country.toUpperCase(),
+                      phone: ship.phone || cust.phone || "",
+                      email: cust.email !== "N/A" ? cust.email : "",
+                    },
+                    existingReference: meta?.spedireProReference,
+                    existingTrackingNumber:
+                      meta?.carrierTrackingNumber || order.tracking_number,
+                    existingLabelUrl: meta?.spedireProLabelUrl,
+                    existingCourier: meta?.spedireProCourier,
+                    itemsSummary: `Ordine #${orderCode} Shop NFC Bitora`,
+                  })
+                }
                 onSaved={(updatedMeta, newCarrierTracking) => {
                   setMetaMap((prev) => ({
                     ...prev,
@@ -1062,6 +1146,28 @@ export default function TrackingAdminClient({
           })}
         </div>
       )}
+
+      {spedireProTarget && (
+        <SpedireProShipmentModal
+          target={spedireProTarget}
+          onClose={() => setSpedireProTarget(null)}
+          onUpdatedWebsite={(updatedMeta, newTracking) => {
+            setMetaMap((prev) => ({
+              ...prev,
+              [String(updatedMeta.orderId)]: updatedMeta,
+            }));
+            const ord = initialOrders.find((o) => o.id === updatedMeta.orderId);
+            if (ord && newTracking) ord.tracking_number = newTracking;
+          }}
+          onUpdatedCustom={(updatedCustom) => {
+            setCustomList((prev) =>
+              prev.map((c) =>
+                c.code === updatedCustom.code ? updatedCustom : c
+              )
+            );
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -1071,12 +1177,14 @@ function WebsiteOrderTrackingCard({
   orderCode,
   customer,
   meta,
+  onOpenSpedirePro,
   onSaved,
 }: {
   order: WebsiteOrderRow;
   orderCode: string;
   customer: { name: string; email: string; phone?: string | null };
   meta?: OrderTrackingMeta;
+  onOpenSpedirePro: () => void;
   onSaved: (updated: OrderTrackingMeta, carrierTracking: string | null) => void;
 }) {
   const defaultStatus: DetailedTrackingStatus =
@@ -1170,7 +1278,17 @@ function WebsiteOrderTrackingCard({
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenSpedirePro}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-purple-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-purple-700 transition"
+          >
+            <Truck className="w-3.5 h-3.5" />
+            {meta?.spedireProReference
+              ? `SpedirePRO (${meta.spedireProReference})`
+              : "SpedirePRO · Crea Etichetta"}
+          </button>
           <Link
             href={`/tracking?code=${encodeURIComponent(orderCode)}`}
             target="_blank"
