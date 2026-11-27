@@ -1,5 +1,6 @@
 import { config } from "dotenv";
 import bcrypt from "bcryptjs";
+import { randomBytes } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { getDb } from "../db";
 import {
@@ -13,8 +14,11 @@ import {
 } from "../db/schema";
 import { minQuantityForProduct } from "../lib/min-quantity";
 
-const ADMIN_EMAIL = "admin@bitora.it";
-const ADMIN_PASSWORD = "BitoraNfc2026!";
+// Credenziali admin solo da variabili d'ambiente (mai nel codice: il repository è pubblico).
+// Se SEED_ADMIN_PASSWORD manca, ne viene generata una casuale e stampata una sola volta.
+const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL || "admin@bitora.it";
+const ADMIN_PASSWORD_FROM_ENV = process.env.SEED_ADMIN_PASSWORD;
+const ADMIN_PASSWORD = ADMIN_PASSWORD_FROM_ENV || randomBytes(18).toString("base64url");
 
 type ChipSlug =
   | "ntag213"
@@ -483,9 +487,13 @@ async function main() {
       postalCode: "10022",
       country: "IT",
     });
-    console.log(`Admin creato: ${ADMIN_EMAIL} / ${ADMIN_PASSWORD}`);
+    console.log(
+      ADMIN_PASSWORD_FROM_ENV
+        ? `Admin creato: ${ADMIN_EMAIL} (password da SEED_ADMIN_PASSWORD)`
+        : `Admin creato: ${ADMIN_EMAIL} / password generata: ${ADMIN_PASSWORD} (salvala ora, non verrà più mostrata)`,
+    );
   } else {
-    console.log(`Admin già presente (${ADMIN_EMAIL}). Password di default: ${ADMIN_PASSWORD}`);
+    console.log(`Admin già presente (${ADMIN_EMAIL}): password invariata.`);
   }
 }
 

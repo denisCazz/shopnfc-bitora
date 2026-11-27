@@ -17,8 +17,8 @@ npm run dev
 
 - Shop: [http://localhost:3000](http://localhost:3000)
 - Admin: [http://localhost:3000/admin](http://localhost:3000/admin)
-- Email: `admin@bitora.it`
-- Password: `BitoraNfc2026!`
+- Credenziali admin: impostale prima del seed con `SEED_ADMIN_EMAIL` e `SEED_ADMIN_PASSWORD` in `.env.local`.
+  Se `SEED_ADMIN_PASSWORD` manca, il seed genera una password casuale e la stampa una sola volta.
 
 ## Cosa gestisce l’admin
 
