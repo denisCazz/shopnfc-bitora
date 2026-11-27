@@ -52,7 +52,7 @@ npm run db:seed
 
 Tabelle: `app_users`, `profiles`, `dealer_profiles`, `categories`, `products`, `product_images`, `chips`, `product_chips`, `orders`, `order_items`, `cart_items`, `app_settings`, `announcements`, `discount_codes`, `custom_trackings`, `_schema_migrations`.
 
-Admin seed: `admin@bitora.it` / `BitoraNfc2026!`
+Admin seed: email e password da `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` (mai scritte nel repository).
 
 ---
 
