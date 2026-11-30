@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { sendToCaller } from "@/lib/caller-inbound";
 import { sendQuoteRequestEmails } from "@/lib/email";
 import {
   QUOTE_FORMATS,
@@ -140,6 +141,23 @@ export async function POST(req: NextRequest) {
       500
     );
   }
+
+  await sendToCaller({
+    name,
+    email,
+    phone,
+    company,
+    locale,
+    topic: `Preventivo ${quoteId}`,
+    message: notes,
+    details: {
+      Prodotto: productName,
+      Formato: QUOTE_FORMAT_LABELS[format],
+      Quantità: quantity,
+      Programmazione: [QUOTE_PROGRAMMING_LABELS[programming], programmingValue].filter(Boolean).join(": "),
+      Allegati: attachments.length || undefined,
+    },
+  });
 
   return NextResponse.json({ ok: true, quoteId });
 }
