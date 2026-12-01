@@ -36,6 +36,8 @@ import { parsePrintOption } from "@/lib/print-options";
 import { isBelowMinQuantity } from "@/lib/min-quantity";
 import FreeQuantityInput from "@/components/FreeQuantityInput";
 import { computeDiscountAmount } from "@/lib/discount";
+import { qualifiesForFreeShipping } from "@/lib/volume-pricing";
+import type { ShippingZone } from "@/lib/shipping";
 import { savePendingPurchase, trackEvent } from "@/lib/analytics";
 import type { DiscountType } from "@/lib/types";
 
@@ -138,7 +140,7 @@ interface Profile {
 }
 
 interface ShippingCalc {
-  zone: string;
+  zone: ShippingZone;
   totalWeight: number;
   shippingCost: number;
   codSurcharge: number;
@@ -316,14 +318,24 @@ export default function CheckoutClient() {
   const originalTotal = Math.round((originalProductTotal + printTotal) * 100) / 100;
   const dealerSaving = originalProductTotal - productTotal;
 
-  const shippingCost = shippingCalc?.shippingCost ?? 0;
+  const productsNetIt = grossToNetItalianVat(totalPrice);
+  const productsChargeSubtotal = italianVatIncluded ? totalPrice : productsNetIt;
+  const couponAmount = appliedDiscount
+    ? computeDiscountAmount(productsChargeSubtotal, appliedDiscount.type, appliedDiscount.value)
+    : 0;
+  // Spedizione gratuita sopra soglia: stessa regola di /api/checkout (lib/volume-pricing).
+  const freeShipping = shippingCalc
+    ? qualifiesForFreeShipping(
+        Math.round((productsChargeSubtotal - couponAmount) * 100) / 100,
+        shippingCalc.zone
+      )
+    : false;
+  const shippingCost = freeShipping ? 0 : shippingCalc?.shippingCost ?? 0;
   const fragileShippingCost = shippingCalc?.fragileShippingCost ?? 0;
   const effectiveShippingCost = fragileShippingCost > 0 ? fragileShippingCost : shippingCost;
   const shippingIncludesIva =
     shippingCalc?.includesIva ?? selectedCountry === "Italia";
   const baseTotal = totalPrice + effectiveShippingCost;
-  const productsNetIt = grossToNetItalianVat(totalPrice);
-  const productsChargeSubtotal = italianVatIncluded ? totalPrice : productsNetIt;
 
   const beginCheckoutTracked = useRef(false);
   useEffect(() => {
@@ -340,9 +352,6 @@ export default function CheckoutClient() {
       })),
     });
   }, [cartLoaded, items, totalPrice]);
-  const couponAmount = appliedDiscount
-    ? computeDiscountAmount(productsChargeSubtotal, appliedDiscount.type, appliedDiscount.value)
-    : 0;
   const grandTotal = italianVatIncluded
     ? Math.round((baseTotal - couponAmount) * 100) / 100
     : Math.round((productsNetIt - couponAmount + effectiveShippingCost) * 100) / 100;
@@ -1506,9 +1515,13 @@ export default function CheckoutClient() {
                   {shippingLoading ? (
                     <Loader2 className="w-4 h-4 animate-spin text-muted" />
                   ) : shippingCalc ? (
-                    <span className="font-medium text-foreground">
-                      {formatPrice(shippingCost)}
-                    </span>
+                    freeShipping ? (
+                      <span className="font-semibold text-emerald-600 dark:text-emerald-400">Gratis</span>
+                    ) : (
+                      <span className="font-medium text-foreground">
+                        {formatPrice(shippingCost)}
+                      </span>
+                    )
                   ) : (
                     <span className="text-muted text-xs">
                       {t("checkout.calculated")}
