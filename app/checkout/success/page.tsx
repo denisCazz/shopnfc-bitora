@@ -120,7 +120,7 @@ export default async function CheckoutSuccessPage({
           </Link>
           <a
             href={whatsappUrl(
-              `Ciao, ho appena fatto un ordine${orderCode ? ` (#${orderCode})` : ""} su Shop NFC Bitora.`
+              `Ciao, ho appena fatto un ordine${orderCode ? ` (#${orderCode})` : ""} su NFC Facile.`
             )}
             target="_blank"
             rel="noopener noreferrer"

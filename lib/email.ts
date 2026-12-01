@@ -578,7 +578,7 @@ export async function sendQuoteRequestEmails(data: QuoteRequestEmailData): Promi
   }
 
   const waText = encodeURIComponent(
-    `Ciao ${data.name}, sono Denis di Shop NFC Bitora: ho ricevuto la tua richiesta di preventivo ${data.quoteId}.`
+    `Ciao ${data.name}, sono Denis di NFC Facile: ho ricevuto la tua richiesta di preventivo ${data.quoteId}.`
   );
   const digits = data.phone.replace(/\D/g, "").replace(/^00/, "");
   const waPhone = digits.length > 0 && digits.length <= 10 ? `39${digits}` : digits;
@@ -602,7 +602,7 @@ export async function sendQuoteRequestEmails(data: QuoteRequestEmailData): Promi
       </table>
       <p style="font-size: 14px;">Allegati: <strong>${data.attachments.length}</strong>.</p>
       <p style="margin: 20px 0;">
-        <a href="mailto:${escapeHtml(data.email)}?subject=${encodeURIComponent(`Preventivo ${data.quoteId} — Shop NFC Bitora`)}" style="display: inline-block; padding: 10px 18px; background: #0369a1; color: white; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 14px; margin-right: 8px;">Rispondi via email</a>
+        <a href="mailto:${escapeHtml(data.email)}?subject=${encodeURIComponent(`Preventivo ${data.quoteId} — NFC Facile`)}" style="display: inline-block; padding: 10px 18px; background: #0369a1; color: white; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 14px; margin-right: 8px;">Rispondi via email</a>
         ${waLink ? `<a href="${escapeHtml(waLink)}" style="display: inline-block; padding: 10px 18px; background: #1f8f4e; color: white; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 14px;">Scrivi su WhatsApp</a>` : ""}
       </p>
     </div>

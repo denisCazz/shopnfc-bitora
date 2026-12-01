@@ -39,7 +39,7 @@ export function buildPageMetadata({
 }: PageMetadataInput): Metadata {
   const url = absoluteUrl(path);
   const ogImage = image || DEFAULT_OG_IMAGE;
-  const baseTitle = title.replace(/\s*\|\s*(Shop NFC Bitora|Shop NFC)\s*$/i, "").trim();
+  const baseTitle = title.replace(/\s*\|\s*(NFC Facile|Shop NFC Bitora|Shop NFC)\s*$/i, "").trim();
   const fullTitle = `${baseTitle} | ${SITE.name}`;
 
   return {

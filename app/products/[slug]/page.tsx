@@ -44,7 +44,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     product.metaDescription?.trim() ||
     product.descriptionShort ||
     product.description ||
-    `${product.name} — tag NFC per aziende su Shop NFC Bitora.`;
+    `${product.name} — tag NFC per aziende su NFC Facile.`;
   return buildPageMetadata({
     title,
     description,

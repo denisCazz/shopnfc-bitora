@@ -10,7 +10,7 @@ import { useCart } from "@/lib/cart-context";
 import { useLocale } from "@/lib/locale-context";
 import { searchProducts, searchChips, type SearchResult, type ChipSearchResult } from "@/app/actions/search";
 import { locales, type Locale } from "@/lib/i18n";
-import { SITE } from "@/lib/site";
+import BrandLogo from "@/components/BrandLogo";
 
 const languageFlags: Record<Locale, string> = {
   it: "https://flagcdn.com/w20/it.png",
@@ -206,18 +206,7 @@ export default function Header({
               {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
             <Link href="/" className="flex items-center gap-2.5 group shrink-0">
-              <Image
-                src="/bitora.png"
-                alt={SITE.name}
-                width={40}
-                height={40}
-                className="h-9 w-9 sm:h-10 sm:w-10 rounded-full object-cover"
-                priority
-              />
-              <span className="hidden sm:flex items-baseline gap-1 tracking-tight">
-                <span className="text-[15px] font-semibold text-foreground">Shop NFC</span>
-                <span className="text-[15px] font-medium text-muted">Bitora</span>
-              </span>
+              <BrandLogo size={38} hideTextOnMobile priority />
             </Link>
             <Link
               href="/assistente"

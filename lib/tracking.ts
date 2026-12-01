@@ -1,5 +1,5 @@
 ﻿/**
- * Sistema di Tracking Ordini — Shop NFC Bitora
+ * Sistema di Tracking Ordini — NFC Facile
  *
  * Supporta:
  * 1) Stati dettagliati di ordine, verifica grafica del fornitore, produzione/programmazione NFC e corriere.
@@ -266,7 +266,7 @@ export const TRACKING_STATUSES: TrackingStatusDefinition[] = [
     value: "delivered",
     label: "Consegnato",
     shortLabel: "Consegnato",
-    description: "La spedizione risulta consegnata al destinatario. Grazie per aver scelto Shop NFC Bitora!",
+    description: "La spedizione risulta consegnata al destinatario. Grazie per aver scelto NFC Facile!",
     category: "carrier",
     badgeColor: "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300",
     stepIndex: 5,

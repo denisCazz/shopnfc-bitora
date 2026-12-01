@@ -1,11 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { Mail, Phone, MapPin } from "lucide-react";
 import { useLocale } from "@/lib/locale-context";
 import ThemeToggle from "@/components/ThemeToggle";
 import { SITE } from "@/lib/site";
+import BrandLogo from "@/components/BrandLogo";
 import { whatsappUrl } from "@/lib/whatsapp";
 
 const infoLinkKeys = [
@@ -42,17 +42,7 @@ export default function Footer() {
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-10">
           <div className="col-span-2 lg:col-span-1 flex flex-col items-start">
             <Link href="/" className="mb-4 flex items-center gap-2.5">
-              <Image
-                src={SITE.logo}
-                alt={SITE.name}
-                width={40}
-                height={40}
-                className="h-10 w-10 rounded-full object-cover"
-              />
-              <span className="flex items-baseline gap-1 tracking-tight">
-                <span className="text-[15px] font-semibold">Shop NFC</span>
-                <span className="text-[15px] font-medium text-slate-300">Bitora</span>
-              </span>
+              <BrandLogo tone="light" />
             </Link>
             <p className="text-sm text-slate-300 leading-relaxed">
               {t("footer.description")}
@@ -165,7 +155,7 @@ export default function Footer() {
           </p>
           <div className="flex items-center gap-3">
             <span className="text-xs text-slate-400">
-              Un progetto{" "}
+              Un marchio{" "}
               <a
                 href={SITE.parentUrl}
                 target="_blank"

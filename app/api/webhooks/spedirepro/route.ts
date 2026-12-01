@@ -21,7 +21,7 @@ export async function GET() {
       status: "ok",
       error: 0,
       data: [],
-      service: "Shop NFC Bitora — SpedirePRO Webhook",
+      service: "NFC Facile — SpedirePRO Webhook",
     },
     { status: 200 }
   );

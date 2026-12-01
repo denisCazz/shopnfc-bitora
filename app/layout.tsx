@@ -26,13 +26,17 @@ export const metadata: Metadata = {
     template: `%s | ${SITE.name}`,
   },
   description:
-    "Catalogo NFC Bitora: sticker, tessere, braccialetti, tag industriali, gadget e lettori. Programmazione inclusa. Spedizione soggetta a disponibilità, solitamente entro 7 giorni.",
+    "NFC Facile: sticker, tessere, braccialetti, tag industriali, gadget e lettori. Programmazione inclusa. Spedizione soggetta a disponibilità, solitamente entro 7 giorni.",
   keywords:
-    "shop nfc bitora, shop nfc, tag nfc, tessere nfc, sticker nfc, braccialetti nfc, lettori nfc, ntag213, mifare, bitora",
+    "nfc facile, tag nfc, tessere nfc, tessere nfc personalizzate, sticker nfc, braccialetti nfc, lettori nfc, ntag213, mifare, tag nfc programmati",
   authors: [{ name: SITE.legalName }],
-  creator: "Bitora.it",
+  creator: SITE.legalName,
   icons: {
-    icon: "/favicon.ico",
+    icon: [
+      { url: "/nfc-facile-icon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "any" },
+    ],
+    apple: "/nfc-facile-icon.svg",
   },
   openGraph: {
     type: "website",
@@ -41,7 +45,7 @@ export const metadata: Metadata = {
     siteName: SITE.name,
     title: `${SITE.name} | Tag, card e lettori NFC`,
     description:
-      "Catalogo NFC Bitora: sticker, tessere, braccialetti, tag industriali e lettori. Programmazione inclusa.",
+      "NFC Facile: sticker, tessere, braccialetti, tag industriali e lettori. Programmazione inclusa.",
     images: [
       {
         url: "/nfc.png",
@@ -54,7 +58,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: `${SITE.name} | Tag, card e lettori NFC`,
-    description: "Catalogo NFC Bitora: sticker, tessere, braccialetti e lettori.",
+    description: "NFC Facile: sticker, tessere, braccialetti e lettori.",
     images: ["/nfc.png"],
   },
   robots: {

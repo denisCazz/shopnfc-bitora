@@ -2,7 +2,7 @@
 export const QUOTE_TRANSLATIONS = {
   it: {
     "quote.promise_files": "Allega logo e foto",
-    "hero2.eyebrow": "Shop NFC · Bitora · Carmagnola (TO)",
+    "hero2.eyebrow": "NFC Facile · Carmagnola (TO)",
     "hero2.title": "Tag, tessere e braccialetti NFC personalizzati col tuo logo",
     "hero2.subtitle": "Li stampiamo, li programmiamo e te li spediamo pronti all'uso. Da 10 pezzi in su, prezzi chiari e assistenza diretta.",
     "hero2.cta_shop": "Scopri i prodotti",
@@ -120,7 +120,7 @@ export const QUOTE_TRANSLATIONS = {
   },
   en: {
     "quote.promise_files": "Attach logo and photos",
-    "hero2.eyebrow": "Shop NFC · Bitora · Carmagnola (Italy)",
+    "hero2.eyebrow": "NFC Facile · Carmagnola (Italy)",
     "hero2.title": "Custom NFC tags, cards and wristbands with your logo",
     "hero2.subtitle": "We print, program and ship them ready to use. From 10 pieces, clear prices and direct support.",
     "hero2.cta_shop": "Shop products",
@@ -238,7 +238,7 @@ export const QUOTE_TRANSLATIONS = {
   },
   fr: {
     "quote.promise_files": "Joignez logo et photos",
-    "hero2.eyebrow": "Shop NFC · Bitora · Carmagnola (Italie)",
+    "hero2.eyebrow": "NFC Facile · Carmagnola (Italie)",
     "hero2.title": "Tags, cartes et bracelets NFC personnalisés avec votre logo",
     "hero2.subtitle": "Nous les imprimons, programmons et expédions prêts à l'emploi. Dès 10 pièces, prix clairs et assistance directe.",
     "hero2.cta_shop": "Voir les produits",
@@ -356,7 +356,7 @@ export const QUOTE_TRANSLATIONS = {
   },
   es: {
     "quote.promise_files": "Adjunta logo y fotos",
-    "hero2.eyebrow": "Shop NFC · Bitora · Carmagnola (Italia)",
+    "hero2.eyebrow": "NFC Facile · Carmagnola (Italia)",
     "hero2.title": "Tags, tarjetas y pulseras NFC personalizadas con tu logo",
     "hero2.subtitle": "Las imprimimos, programamos y enviamos listas para usar. Desde 10 piezas, precios claros y soporte directo.",
     "hero2.cta_shop": "Ver productos",

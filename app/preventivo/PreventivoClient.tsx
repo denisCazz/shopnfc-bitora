@@ -18,6 +18,7 @@ import { useLocale } from "@/lib/locale-context";
 import { SITE } from "@/lib/site";
 import type { QuoteFormat } from "@/lib/quote-request";
 import { whatsappUrl } from "@/lib/whatsapp";
+import { trackEvent } from "@/lib/analytics";
 
 type Programming = "url" | "vcard" | "text" | "none" | "tbd";
 
@@ -113,6 +114,7 @@ export default function PreventivoClient({
         setError(data.error || t("quote.error_generic"));
         return;
       }
+      trackEvent("generate_lead", { form: "preventivo", format, quantity, product: product?.name ?? "" });
       setSentId(data.quoteId);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch {

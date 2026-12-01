@@ -31,7 +31,7 @@ export default function AssistenteClient({
             Assistente AI · Carrello pronto da acquistare
           </p>
           <h1 className="max-w-3xl text-[clamp(1.9rem,4vw,2.9rem)] font-bold leading-[1.04] tracking-[-0.04em]">
-            Descrivi cosa ti serve: l&apos;AI prepara il carrello con i prodotti Shop NFC
+            Descrivi cosa ti serve: l&apos;AI prepara il carrello con i prodotti NFC Facile
           </h1>
           <p className="mt-3 max-w-2xl text-slate-300">
             Scrivi l&apos;uso (biglietti da visita, recensioni al tavolo, badge dipendenti, braccialetti, tag su metallo).
