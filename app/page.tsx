@@ -13,7 +13,7 @@ export const revalidate = 300;
 export const metadata = buildPageMetadata({
   title: "Tag, card e lettori NFC per aziende",
   description:
-    "Catalogo NFC Bitora: sticker, tessere, braccialetti, tag industriali, gadget e lettori. Programmazione inclusa. Spedizione soggetta a disponibilità, solitamente entro 7 giorni.",
+    "NFC Facile: sticker, tessere, braccialetti, tag industriali, gadget e lettori. Programmazione inclusa. Spedizione soggetta a disponibilità, solitamente entro 7 giorni.",
   path: "/",
 });
 

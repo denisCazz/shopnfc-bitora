@@ -1,7 +1,7 @@
 export const SITE = {
-  name: "Shop NFC Bitora",
-  shortName: "Shop NFC Bitora",
-  tagline: "Tag, card, braccialetti e lettori NFC",
+  name: "NFC Facile",
+  shortName: "NFC Facile",
+  tagline: "Tag, tessere, braccialetti e lettori NFC già programmati",
   url: process.env.NEXT_PUBLIC_APP_URL || "https://shopnfc.bitora.it",
   legalName: "Bitora di Denis Cazzulo",
   vat: "13359170019",
@@ -13,7 +13,7 @@ export const SITE = {
   addressCity: "10022 Carmagnola (TO)",
   mapsQuery: "Bitora+Carmagnola+TO",
   bankHolder: "Bitora di Denis Cazzulo",
-  logo: "/bitora.png",
+  logo: "/nfc-facile-icon.svg",
   parentUrl: "https://bitora.it",
   parentName: "bitora.it",
 } as const;

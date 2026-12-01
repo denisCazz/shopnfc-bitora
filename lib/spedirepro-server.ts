@@ -1,5 +1,5 @@
 ﻿/**
- * Persistenza e processamento Webhook SpedirePRO — Shop NFC Bitora
+ * Persistenza e processamento Webhook SpedirePRO — NFC Facile
  *
  * - Legge/salva la configurazione SpedirePRO in `app_settings` (`key = "spedirepro"`).
  * - Registra gli ultimi 30 webhook ricevuti in `app_settings` (`key = "spedirepro_webhook_logs"`).
@@ -478,7 +478,7 @@ export async function processSpedireProWebhook(rawBody: unknown): Promise<{
         id: `ord-${matchedOrder.id}-init`,
         status: "order_received" as DetailedTrackingStatus,
         title: "Ordine ricevuto",
-        description: "Ordine registrato su Shop NFC Bitora.",
+        description: "Ordine registrato su NFC Facile.",
         timestamp: matchedOrder.createdAt.toISOString(),
       },
     ];

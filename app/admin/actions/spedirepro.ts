@@ -290,7 +290,7 @@ export async function createAdminSpedireProShipment(input: {
           id: `ord-${input.orderId}-init`,
           status: "order_received" as DetailedTrackingStatus,
           title: "Ordine ricevuto",
-          description: "Ordine registrato su Shop NFC Bitora.",
+          description: "Ordine registrato su NFC Facile.",
           timestamp: order.createdAt.toISOString(),
         },
       ];

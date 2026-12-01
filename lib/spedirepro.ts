@@ -1,5 +1,5 @@
 ﻿/**
- * Integrazione SpedirePRO by Alsendo — Shop NFC Bitora
+ * Integrazione SpedirePRO by Alsendo — NFC Facile
  *
  * Gestisce:
  * 1) Tipi di configurazione (API Key, Webhook Secret, Mittente predefinito Bitora, Dimensioni collo standard).
@@ -125,7 +125,7 @@ export interface SpedireProWebhookLogEntry {
 }
 
 /**
- * Converte lo stato o codice eccezione SpedirePRO in DetailedTrackingStatus di Shop NFC Bitora.
+ * Converte lo stato o codice eccezione SpedirePRO in DetailedTrackingStatus di NFC Facile.
  */
 export function mapSpedireProStatusToDetailed(
   rawStatus?: string | null,
@@ -227,7 +227,7 @@ export function mapSpedireProStatusToDetailed(
 }
 
 /**
- * Converte il nome/alias corriere di SpedirePRO in CarrierCode di Shop NFC Bitora.
+ * Converte il nome/alias corriere di SpedirePRO in CarrierCode di NFC Facile.
  */
 export function mapSpedireProCourierToCarrierCode(
   rawCourier?: string | null,
@@ -406,7 +406,7 @@ export function parseSpedireProWebhookPayload(
 }
 
 /**
- * Restituisce l'elenco ordinato di identificativi con cui cercare l'ordine nel DB di Shop NFC Bitora.
+ * Restituisce l'elenco ordinato di identificativi con cui cercare l'ordine nel DB di NFC Facile.
  */
 export function extractOrderLookupCandidates(
   parsed: NormalizedSpedireProWebhook
