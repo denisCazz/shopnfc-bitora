@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CheckCircle, MessageCircle, Building2, Upload, PackageSearch, AlertTriangle } from "lucide-react";
+import { CheckCircle, MessageCircle, Building2, Upload, PackageSearch } from "lucide-react";
 import ClearCartOnSuccess from "./ClearCartOnSuccess";
+import TrackPurchase from "./TrackPurchase";
 import CheckoutProgress from "@/components/CheckoutProgress";
 import { whatsappUrl } from "@/lib/whatsapp";
 import { formatOrderNumber } from "@/lib/order-number";
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 
 const NEXT_STEPS = [
   "Ricevi subito l'email di conferma con il riepilogo dell'ordine.",
-  "Se hai scelto la stampa personalizzata, dopo la ricezione del file e l'invio dell'ordine il nostro fornitore ci fornirà una preview di stampa che ti invieremo: se la accetti si prosegue, altrimenti l'ordine viene messo in stop e si rifà la grafica.",
+  "Se hai scelto la stampa personalizzata, ricevuto il file ti inviamo la preview di stampa del fornitore: la produzione parte solo dopo il tuo OK.",
   "Segui in tempo reale la revisione grafica del fornitore, la conferma preview, la produzione NFC e la spedizione nella pagina Tracking Ordini.",
 ];
 
@@ -32,6 +33,7 @@ export default async function CheckoutSuccessPage({
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4 py-10">
       <ClearCartOnSuccess />
+      <TrackPurchase orderId={params.order ?? null} />
       <div className="w-full max-w-xl">
         <CheckoutProgress current={3} />
         <div className="text-center">
@@ -90,15 +92,6 @@ export default async function CheckoutSuccessPage({
           </div>
         )}
 
-        <div className="mb-6 rounded-2xl border border-amber-200 dark:border-amber-800/60 bg-amber-50/60 dark:bg-amber-950/20 px-4 py-3 text-xs text-amber-950 dark:text-amber-100 flex items-start gap-2.5">
-          <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-          <span>
-            <strong>Nota stampa personalizzata:</strong> l&apos;accettazione dell&apos;ordine è subordinata
-            all&apos;accettazione della grafica da parte del nostro fornitore. Dopo che ci avrai inviato
-            la grafica e avremo inoltrato l&apos;ordine, il fornitore ci fornirà una preview che ti
-            invieremo: se la accetti si prosegue, altrimenti l&apos;ordine si stoppa e si rifà la grafica.
-          </span>
-        </div>
 
         <ol className="space-y-3 mb-8 rounded-2xl border border-border bg-surface p-5">
           {NEXT_STEPS.map((text, i) => (

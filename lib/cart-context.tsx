@@ -3,6 +3,7 @@
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from "react";
 import { DEFAULT_MIN_QUANTITY, minQuantityForProduct } from "@/lib/min-quantity";
 import { parsePrintOption, type PrintOption } from "@/lib/print-options";
+import { trackEvent } from "@/lib/analytics";
 
 export interface CartItem {
   id: number;
@@ -115,6 +116,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const addItem = useCallback((product: Omit<CartItem, "quantity">, quantity = 1) => {
     const minQuantity = minForCartItem(product);
     const qty = Math.max(1, Math.floor(quantity) || 1);
+    trackEvent("add_to_cart", {
+      currency: "EUR",
+      value: Math.round(product.price * Math.max(qty, minQuantity) * 100) / 100,
+      items: [{ item_id: String(product.id), item_name: product.name, price: product.price, quantity: Math.max(qty, minQuantity) }],
+    });
     setItems((prev) => {
       const existing = prev.find((i) => sameLine(i, product));
       if (existing) {
