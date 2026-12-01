@@ -10,6 +10,8 @@ import { useUser } from "@/lib/user-context";
 import { minQuantityForProduct } from "@/lib/min-quantity";
 import { useCatalogDisplayPrice } from "@/lib/use-catalog-display-price";
 import QuantityStepper from "@/components/QuantityStepper";
+import VolumeTierHint from "@/components/product/VolumeTierHint";
+import { isVolumeEligible, volumeUnitPrice } from "@/lib/volume-pricing";
 
 export default function AddToCartButton({
   product,
@@ -61,6 +63,9 @@ export default function AddToCartButton({
   const finalPrice = dealerDiscount
     ? product.price * (1 - dealerDiscount / 100)
     : product.price;
+
+  const volumeEligible = isVolumeEligible(minQuantity, Boolean(dealerDiscount));
+  const effectiveUnit = volumeEligible ? volumeUnitPrice(finalPrice, quantity) : finalPrice;
 
   const maxQuantity =
     product.stockQuantity && product.stockQuantity >= minQuantity
@@ -183,12 +188,26 @@ export default function AddToCartButton({
           unit="pz"
           label={t("product.qty_label")}
         />
+        {volumeEligible && (
+          <VolumeTierHint
+            unitPrice={finalPrice}
+            quantity={quantity}
+            max={maxQuantity}
+            onSelect={setQuantity}
+            format={formatCatalogPrice}
+          />
+        )}
         <div className="flex items-center justify-between pt-2 border-t border-border/60 text-sm">
           <span className="text-xs text-muted">
             Totale per <strong className="text-foreground">{quantity} pz</strong>:
           </span>
           <span className="text-base font-bold text-accent tabular-nums">
-            {formatCatalogPrice(finalPrice * quantity)}
+            {effectiveUnit < finalPrice && (
+              <span className="mr-1.5 text-xs font-normal text-muted line-through">
+                {formatCatalogPrice(finalPrice * quantity)}
+              </span>
+            )}
+            {formatCatalogPrice(effectiveUnit * quantity)}
           </span>
         </div>
       </div>

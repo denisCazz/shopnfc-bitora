@@ -4,6 +4,8 @@ import { createContext, useContext, useState, useEffect, useCallback, type React
 import { DEFAULT_MIN_QUANTITY, minQuantityForProduct } from "@/lib/min-quantity";
 import { parsePrintOption, type PrintOption } from "@/lib/print-options";
 import { trackEvent } from "@/lib/analytics";
+import { useUser } from "@/lib/user-context";
+import { isVolumeEligible, quantityByProduct, volumeTierFor, volumeUnitPrice } from "@/lib/volume-pricing";
 
 export interface CartItem {
   id: number;
@@ -22,6 +24,13 @@ export interface CartItem {
   printOption?: PrintOption;
   /** Sovrapprezzo stampa per pezzo, già incluso in `price`. */
   printSurcharge?: number;
+  /**
+   * Solo negli item esposti da useCart(): prezzo unitario prima dello sconto quantità.
+   * `price` è già scontato. Mai salvato nel localStorage.
+   */
+  listPrice?: number;
+  /** Solo negli item esposti: percentuale di sconto quantità applicata. */
+  volumePercent?: number;
 }
 
 export function normalizeCartLineKey(lineKey?: string | null): string {
@@ -67,7 +76,11 @@ function minForCartItem(item: Pick<CartItem, "minQuantity" | "name" | "slug">): 
   });
 }
 
-function normalizeCartItem(item: CartItem): CartItem {
+function normalizeCartItem(input: CartItem): CartItem {
+  // Gli item esposti da useCart() hanno il prezzo già scontato: torna al prezzo di listino.
+  const { listPrice, volumePercent: _volumePercent, ...rest } = input;
+  void _volumePercent;
+  const item: CartItem = listPrice != null ? { ...rest, price: listPrice } : rest;
   const minQuantity = minForCartItem(item);
   const raw = Math.floor(Number(item.quantity));
   // Keep a typed quantity even when it is under the minimum. Checkout rejects it
@@ -165,13 +178,30 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setItems(next.map((item) => normalizeCartItem(item)));
   }, []);
 
+  // Sconto quantità: stessa regola di /api/checkout (lib/volume-pricing).
+  const { dealerDiscount } = useUser();
+  const isDealer = Boolean(dealerDiscount);
+  const qtyByProduct = quantityByProduct(items);
+  const pricedItems: CartItem[] = items.map((i) => {
+    if (!isVolumeEligible(i.minQuantity, isDealer)) return i;
+    const qty = qtyByProduct.get(i.id) ?? i.quantity;
+    const tier = volumeTierFor(qty);
+    if (!tier) return i;
+    return {
+      ...i,
+      listPrice: i.price,
+      volumePercent: tier.percent,
+      price: volumeUnitPrice(i.price, qty, i.printSurcharge ?? 0),
+    };
+  });
+
   const totalItems = items.reduce((sum, i) => sum + i.quantity, 0);
-  const totalPrice = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
+  const totalPrice = pricedItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
 
   return (
     <CartContext.Provider
       value={{
-        items,
+        items: pricedItems,
         loaded,
         addItem,
         removeItem,

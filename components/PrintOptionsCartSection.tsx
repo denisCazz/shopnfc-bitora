@@ -9,6 +9,8 @@ import { useLocale } from "@/lib/locale-context";
 import { useUser } from "@/lib/user-context";
 import { minQuantityForProduct } from "@/lib/min-quantity";
 import QuantityStepper from "@/components/QuantityStepper";
+import VolumeTierHint from "@/components/product/VolumeTierHint";
+import { isVolumeEligible, volumeUnitPrice } from "@/lib/volume-pricing";
 import PrintConditionsAcceptance from "@/components/PrintConditionsAcceptance";
 import {
   DEFAULT_PRINT_PRICES,
@@ -82,6 +84,8 @@ export default function PrintOptionsCartSection({
     ? roundMoney(product.price * (1 - dealerDiscount / 100))
     : product.price;
   const unitPrice = roundMoney(productPrice + surcharge);
+  const volumeEligible = isVolumeEligible(minQuantity, Boolean(dealerDiscount));
+  const effectiveUnit = volumeEligible ? volumeUnitPrice(unitPrice, quantity, surcharge) : unitPrice;
 
   const maxQuantity =
     product.stockQuantity && product.stockQuantity >= minQuantity
@@ -275,13 +279,28 @@ export default function PrintOptionsCartSection({
           onChange={setQuantity}
           unit="pz"
         />
+        {volumeEligible && (
+          <div className="pt-2">
+            <VolumeTierHint
+              unitPrice={unitPrice}
+              printSurcharge={surcharge}
+              quantity={quantity}
+              max={maxQuantity}
+              onSelect={setQuantity}
+              format={formatPrice}
+            />
+          </div>
+        )}
       </div>
 
       <div className="rounded-xl border border-border bg-surface/70 p-3.5 space-y-1.5">
         <div className="flex items-baseline justify-between gap-3">
           <span className="text-sm text-muted">{t("print.unit_total")}</span>
           <span className="text-xl font-bold text-foreground tabular-nums">
-            {formatPrice(unitPrice)} <span className="text-xs font-normal text-muted">/ pz</span>
+            {effectiveUnit < unitPrice && (
+              <span className="mr-1.5 text-xs font-normal text-muted line-through">{formatPrice(unitPrice)}</span>
+            )}
+            {formatPrice(effectiveUnit)} <span className="text-xs font-normal text-muted">/ pz</span>
           </span>
         </div>
         {surcharge > 0 && (
@@ -294,7 +313,7 @@ export default function PrintOptionsCartSection({
             Totale fornitura ({quantity} pz)
           </span>
           <span className="text-2xl font-bold text-accent tabular-nums">
-            {formatPrice(roundMoney(unitPrice * quantity))}
+            {formatPrice(roundMoney(effectiveUnit * quantity))}
           </span>
         </div>
       </div>

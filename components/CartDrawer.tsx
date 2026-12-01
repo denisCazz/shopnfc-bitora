@@ -3,16 +3,28 @@
 import { useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { X, Trash2, ShoppingBag, ShieldCheck, Cpu, Headphones } from "lucide-react";
+import { X, Trash2, ShoppingBag, ShieldCheck, Cpu, Headphones, Truck, TrendingDown } from "lucide-react";
 import { useCart, cartLineId } from "@/lib/cart-context";
 import { useLocale } from "@/lib/locale-context";
 import { useCatalogDisplayPrice } from "@/lib/use-catalog-display-price";
 import FreeQuantityInput from "@/components/FreeQuantityInput";
+import { useUser } from "@/lib/user-context";
+import {
+  FREE_SHIPPING_THRESHOLD,
+  isVolumeEligible,
+  nextVolumeTier,
+  quantityByProduct,
+  volumeUnitPrice,
+} from "@/lib/volume-pricing";
 
 export default function CartDrawer() {
   const { items, isOpen, closeCart, removeItem, updateQuantity, totalItems, totalPrice } = useCart();
   const { t } = useLocale();
   const { formatCatalogPrice } = useCatalogDisplayPrice();
+  const { dealerDiscount } = useUser();
+  const qtyByProduct = quantityByProduct(items);
+  const missingForFreeShipping = Math.max(0, Math.round((FREE_SHIPPING_THRESHOLD - totalPrice) * 100) / 100);
+  const freeShippingProgress = Math.min(100, (totalPrice / FREE_SHIPPING_THRESHOLD) * 100);
 
   // Lock body scroll when open
   useEffect(() => {
@@ -77,8 +89,35 @@ export default function CartDrawer() {
           </div>
         ) : (
           <>
+            {/* Spedizione gratuita: barra di avanzamento */}
+            <div className="border-b border-border px-5 py-3">
+              <p className="flex items-center gap-2 text-xs text-foreground">
+                <Truck className={`h-4 w-4 shrink-0 ${missingForFreeShipping === 0 ? "text-emerald-600" : "text-accent"}`} />
+                {missingForFreeShipping === 0 ? (
+                  <span className="font-semibold text-emerald-700 dark:text-emerald-300">
+                    Hai la spedizione gratuita in Italia!
+                  </span>
+                ) : (
+                  <span>
+                    Ti mancano <strong>{formatCatalogPrice(missingForFreeShipping)}</strong> per la{" "}
+                    <strong>spedizione gratuita</strong> in Italia
+                  </span>
+                )}
+              </p>
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-stone-200 dark:bg-stone-700">
+                <div
+                  className={`h-full rounded-full transition-all duration-500 ${missingForFreeShipping === 0 ? "bg-emerald-500" : "bg-accent"}`}
+                  style={{ width: `${freeShippingProgress}%` }}
+                />
+              </div>
+            </div>
             <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
-              {items.map((item) => (
+              {items.map((item) => {
+                const productQty = qtyByProduct.get(item.id) ?? item.quantity;
+                const eligible = isVolumeEligible(item.minQuantity, Boolean(dealerDiscount));
+                const next = eligible ? nextVolumeTier(productQty) : null;
+                const basePrice = item.listPrice ?? item.price;
+                return (
                 <div
                   key={cartLineId(item)}
                   className="flex gap-3 bg-stone-50/60 dark:bg-stone-800/40 rounded-xl p-3 border border-border/50"
@@ -120,6 +159,11 @@ export default function CartDrawer() {
                     )}
                     <div className="flex items-baseline justify-between gap-2 mt-1">
                       <div className="text-accent font-bold text-sm">
+                        {item.volumePercent ? (
+                          <span className="mr-1 text-[11px] font-normal text-muted line-through">
+                            {formatCatalogPrice(basePrice)}
+                          </span>
+                        ) : null}
                         {formatCatalogPrice(item.price)}{" "}
                         <span className="text-[11px] font-semibold text-muted">{t("product.price_each")}</span>
                       </div>
@@ -153,9 +197,32 @@ export default function CartDrawer() {
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
+                    {item.volumePercent ? (
+                      <p className="mt-1.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                        Sconto quantità −{item.volumePercent}% applicato
+                      </p>
+                    ) : null}
+                    {next && (
+                      <button
+                        type="button"
+                        data-umami-event="cart_volume_nudge"
+                        onClick={() => updateQuantity(item.id, item.quantity + (next.minQty - productQty), item.lineKey)}
+                        className="mt-1.5 flex w-full items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50/70 px-2 py-1.5 text-left text-[11px] text-foreground hover:border-emerald-400 dark:border-emerald-900 dark:bg-emerald-950/30"
+                      >
+                        <TrendingDown className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                        <span>
+                          +{next.minQty - productQty} pz e paghi{" "}
+                          <strong>
+                            {formatCatalogPrice(volumeUnitPrice(basePrice, next.minQty, item.printSurcharge ?? 0))}/pz
+                          </strong>{" "}
+                          (−{next.percent}%)
+                        </span>
+                      </button>
+                    )}
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
 
             {/* Footer */}
