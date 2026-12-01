@@ -36,6 +36,7 @@ import { parsePrintOption } from "@/lib/print-options";
 import { isBelowMinQuantity } from "@/lib/min-quantity";
 import FreeQuantityInput from "@/components/FreeQuantityInput";
 import { computeDiscountAmount } from "@/lib/discount";
+import { savePendingPurchase, trackEvent } from "@/lib/analytics";
 import type { DiscountType } from "@/lib/types";
 
 const DISCOUNT_ERROR_KEYS: Record<string, string> = {
@@ -323,6 +324,22 @@ export default function CheckoutClient() {
   const baseTotal = totalPrice + effectiveShippingCost;
   const productsNetIt = grossToNetItalianVat(totalPrice);
   const productsChargeSubtotal = italianVatIncluded ? totalPrice : productsNetIt;
+
+  const beginCheckoutTracked = useRef(false);
+  useEffect(() => {
+    if (!cartLoaded || beginCheckoutTracked.current || items.length === 0) return;
+    beginCheckoutTracked.current = true;
+    trackEvent("begin_checkout", {
+      value: totalPrice,
+      currency: "EUR",
+      items: items.map((i) => ({
+        item_id: String(i.id),
+        item_name: i.name,
+        price: i.price,
+        quantity: i.quantity,
+      })),
+    });
+  }, [cartLoaded, items, totalPrice]);
   const couponAmount = appliedDiscount
     ? computeDiscountAmount(productsChargeSubtotal, appliedDiscount.type, appliedDiscount.value)
     : 0;
@@ -592,6 +609,19 @@ export default function CheckoutClient() {
       }
 
       if (data.url) {
+        savePendingPurchase({
+          value: grandTotal,
+          currency: "EUR",
+          payment_type: paymentMethod,
+          ...(appliedDiscount ? { coupon: appliedDiscount.code } : {}),
+          items: items.map((i) => ({
+            item_id: String(i.id),
+            item_name: i.name,
+            price: i.price,
+            quantity: i.quantity,
+          })),
+        });
+        trackEvent("add_payment_info", { value: grandTotal, currency: "EUR", payment_type: paymentMethod });
         window.location.href = data.url;
         return;
       }
@@ -969,8 +999,7 @@ export default function CheckoutClient() {
                 Potrai caricare il file PNG/PDF definitivo in qualsiasi momento dalla sezione{" "}
                 <strong>I miei ordini</strong> oppure inviarlo a{" "}
                 <span className="font-semibold text-accent">info@bitora.it</span> citando il numero
-                d&apos;ordine. La produzione partirà dopo la verifica e l&apos;accettazione della
-                grafica da parte del nostro fornitore.
+                d&apos;ordine. La produzione parte dopo che avrai approvato la preview di stampa.
               </div>
             )}
           </div>

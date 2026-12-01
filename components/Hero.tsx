@@ -23,8 +23,8 @@ export default function Hero() {
 
       <div className="relative mx-auto grid max-w-[1200px] items-center gap-10 px-5 py-9 md:px-8 md:py-11 lg:grid-cols-[1.1fr_0.9fr]">
         <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ y: 8 }}
+          animate={{ y: 0 }}
           transition={{ duration: 0.45 }}
         >
           <p className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-sky-300">
@@ -64,8 +64,8 @@ export default function Hero() {
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
+          initial={{ x: 12 }}
+          animate={{ x: 0 }}
           transition={{ duration: 0.55, delay: 0.1 }}
           className="hidden w-full grid-cols-2 gap-3 lg:grid lg:max-w-[480px] lg:justify-self-end"
         >
