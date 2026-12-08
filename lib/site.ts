@@ -12,8 +12,14 @@ export const SITE = {
   addressLine: "Carmagnola",
   addressCity: "10022 Carmagnola (TO)",
   mapsQuery: "Bitora+Carmagnola+TO",
-  bankHolder: "Bitora di Denis Cazzulo",
+  bankHolder: "Denis Cazzulo",
+  iban: "IT76S0708461620000000920491",
   logo: "/bitora.png",
+  /** Link diretto "Scrivi una recensione" di Google (Business Profile → Chiedi recensioni).
+   *  Finché non è impostato si apre la scheda Bitora su Google Maps. */
+  reviewUrl:
+    process.env.NEXT_PUBLIC_GOOGLE_REVIEW_URL ||
+    "https://www.google.com/maps/search/?api=1&query=Bitora+Carmagnola+TO",
   parentUrl: "https://bitora.it",
   parentName: "bitora.it",
 } as const;
