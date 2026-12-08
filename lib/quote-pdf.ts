@@ -82,6 +82,46 @@ export function buildQuotePdfDocument(data: QuotePdfData): jsPDF {
   const marginX = 14;
   const contentWidth = pageWidth - marginX * 2;
 
+  const customerFullName =
+    `${data.firstName.trim()} ${data.lastName.trim()}`.trim() || "Cliente";
+  const customerDisplay = data.company?.trim() || customerFullName;
+  const totalPieces = data.items.reduce((sum, it) => sum + (it.quantity || 0), 0);
+  const vatLabel = data.pricesIncludeVat
+    ? `IVA ${data.vatRatePercent}% inclusa`
+    : "IVA esente / N.I.";
+  const deliveryText =
+    data.deliveryEstimate?.trim() ||
+    "14–21 giorni dal pagamento, salvo disponibilità dei materiali (avvisiamo prima di ordinare)";
+  const paymentText =
+    data.paymentTerms?.trim() || "Bonifico bancario / Carta (Stripe)";
+
+  // Metadati del documento: titolo e descrizione corretti aiutano chi archivia,
+  // cerca o fa riassumere il PDF (anche da un'AI) a capire subito di cosa si tratta.
+  doc.setProperties({
+    title: `Preventivo ${data.quoteNumber} – ${SITE.name} per ${customerDisplay}`,
+    subject: `Fornitura di ${totalPieces} pezzi NFC – totale ${fmtEur(data.totalGross)} (${vatLabel}) – valido fino al ${data.validUntilDate}`,
+    author: SITE.legalName,
+    creator: SITE.name,
+    keywords: "preventivo, NFC, tag NFC personalizzati, programmazione NFC, Bitora",
+  });
+  doc.setLanguage("it");
+
+  const bottomLimit = pageHeight - 18;
+  let y = 0;
+  const ensureSpace = (needed: number) => {
+    if (y + needed > bottomLimit) {
+      doc.addPage();
+      y = 20;
+    }
+  };
+  const drawSectionTitle = (title: string) => {
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9.5);
+    doc.setTextColor(30, 41, 59);
+    doc.text(title, marginX, y);
+    y += 3;
+  };
+
   // Color palette (RGB)
   const colDark: [number, number, number] = [15, 23, 42]; // #0f172a
   const colDarkCard: [number, number, number] = [30, 41, 59]; // #1e293b
@@ -166,13 +206,11 @@ export function buildQuotePdfDocument(data: QuotePdfData): jsPDF {
     align: "right",
   });
 
-  let y = headerH + 8;
+  y = headerH + 8;
 
   // ── 2. CLIENT & SUPPLIER INFO BOXES ─────────────────────────────────────────
   const boxGap = 6;
   const boxW = (contentWidth - boxGap) / 2;
-  const customerFullName =
-    `${data.firstName.trim()} ${data.lastName.trim()}`.trim() || "Cliente";
 
   // Measure lines for dynamic height
   const clientLines: { label?: string; text: string; bold?: boolean }[] = [
@@ -192,7 +230,34 @@ export function buildQuotePdfDocument(data: QuotePdfData): jsPDF {
     clientLines.push({ label: "Destinazione:", text: data.address.trim() });
   }
 
-  const infoBoxH = Math.max(30, 12 + clientLines.length * 4.7);
+  // Right box rows, measured first so long values (es. tempi di consegna) wrap
+  // su più righe invece di essere tagliati.
+  const summaryRows: [string, string][] = [
+    ["Zona spedizione:", data.shippingZoneLabel],
+    ["Consegna stimata:", deliveryText],
+    ["Modalità pagamento:", paymentText],
+    [
+      "Regime prezzi:",
+      data.pricesIncludeVat
+        ? `Prezzi IVA ${data.vatRatePercent}% inclusa`
+        : "Esente IVA / Reverse Charge",
+    ],
+    ["Fattura:", "verrà emessa e inviata regolare fattura"],
+  ];
+  doc.setFontSize(8);
+  const summaryWrapped = summaryRows.map(([k, v]) => {
+    doc.setFont("helvetica", "bold");
+    const kw = doc.getTextWidth(`${k} `);
+    doc.setFont("helvetica", "normal");
+    return { k, kw, lines: doc.splitTextToSize(v, boxW - 8 - kw) as string[] };
+  });
+  const rightLinesCount = summaryWrapped.reduce((n, r) => n + r.lines.length, 0);
+
+  const infoBoxH = Math.max(
+    30,
+    12 + clientLines.length * 4.7,
+    12 + rightLinesCount * 3.9 + summaryWrapped.length * 0.8
+  );
 
   // Left box: Destinatario Preventivo
   doc.setFillColor(...colRowAlt);
@@ -240,44 +305,81 @@ export function buildQuotePdfDocument(data: QuotePdfData): jsPDF {
   doc.setTextColor(...colAccent);
   doc.text("DETTAGLI FORNITURA & SPEDIZIONE", rightBoxX + 4, y + 5.5);
 
-  const summaryRows: [string, string][] = [
-    ["Zona spedizione:", data.shippingZoneLabel],
-    [
-      "Consegna stimata:",
-      data.deliveryEstimate?.trim() || "5–7 giorni lavorativi dalla conferma",
-    ],
-    [
-      "Modalità pagamento:",
-      data.paymentTerms?.trim() || "Bonifico bancario / Carta (Stripe)",
-    ],
-    [
-      "Regime prezzi:",
-      data.pricesIncludeVat ? "Prezzi IVA 22% inclusa" : "Esente IVA / Reverse Charge",
-    ],
-  ];
-
   let sy = y + 11;
-  for (const [k, v] of summaryRows) {
+  for (const { k, kw, lines } of summaryWrapped) {
     doc.setFont("helvetica", "bold");
     doc.setFontSize(8);
     doc.setTextColor(...colMuted);
     doc.text(k, rightBoxX + 4, sy);
-    const kw = doc.getTextWidth(`${k} `);
     doc.setFont("helvetica", "normal");
     doc.setTextColor(...colText);
-    const wrappedV = doc.splitTextToSize(v, boxW - 8 - kw);
-    doc.text(wrappedV[0] || "", rightBoxX + 4 + kw, sy);
-    sy += 4.7;
+    for (const l of lines) {
+      doc.text(l, rightBoxX + 4 + kw, sy);
+      sy += 3.9;
+    }
+    sy += 0.8;
   }
 
-  y += infoBoxH + 7;
+  y += infoBoxH + 6;
+
+  // ── 2b. IN SINTESI ──────────────────────────────────────────────────────────
+  // Il riassunto che il cliente (o chi per lui) legge per primo: cosa, quanto,
+  // quando, fino a quando. Totale in evidenza a destra.
+  {
+    const nArticles = data.items.length;
+    const summaryText =
+      `Fornitura di ${totalPieces} pezzi NFC (${nArticles} articol${nArticles === 1 ? "o" : "i"}) ` +
+      `per ${customerDisplay}, spedizione compresa. ` +
+      `Consegna stimata: ${deliveryText}. ` +
+      `Offerta valida fino al ${data.validUntilDate}.`;
+    const totalBoxW = 52;
+    const textW = contentWidth - totalBoxW - 12;
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8.6);
+    const sLines: string[] = doc.splitTextToSize(summaryText, textW);
+    const sumH = Math.max(22, 10 + sLines.length * 4.1);
+
+    doc.setFillColor(...colAccentLight);
+    doc.setDrawColor(...colAccentBorder);
+    doc.setLineWidth(0.3);
+    doc.roundedRect(marginX, y, contentWidth, sumH, 2.5, 2.5, "FD");
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(7.5);
+    doc.setTextColor(...colAccent);
+    doc.text("IN SINTESI", marginX + 4, y + 5.5);
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8.6);
+    doc.setTextColor(...colText);
+    let ly = y + 10.3;
+    for (const l of sLines) {
+      doc.text(l, marginX + 4, ly);
+      ly += 4.1;
+    }
+
+    const tbX = marginX + contentWidth - totalBoxW - 3;
+    doc.setFillColor(...colDark);
+    doc.roundedRect(tbX, y + 3, totalBoxW, sumH - 6, 2, 2, "F");
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(7);
+    doc.setTextColor(186, 230, 253);
+    doc.text("TOTALE", tbX + totalBoxW / 2, y + 3 + (sumH - 6) / 2 - 2, { align: "center" });
+    doc.setFontSize(12);
+    doc.setTextColor(255, 255, 255);
+    doc.text(fmtEur(data.totalGross), tbX + totalBoxW / 2, y + 3 + (sumH - 6) / 2 + 3.6, {
+      align: "center",
+    });
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(6.5);
+    doc.setTextColor(203, 213, 225);
+    doc.text(vatLabel, tbX + totalBoxW / 2, y + 3 + (sumH - 6) / 2 + 7.4, { align: "center" });
+
+    y += sumH + 7;
+  }
 
   // ── 3. LINE ITEMS TABLE ─────────────────────────────────────────────────────
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(9.5);
-  doc.setTextColor(...colText);
-  doc.text("DETTAGLIO ARTICOLI E PERSONALIZZAZIONE", marginX, y);
-  y += 3;
+  drawSectionTitle("DETTAGLIO ARTICOLI E PERSONALIZZAZIONE");
 
   // Columns definition (total = 182mm)
   // 1: Modello / Prodotto (64mm)
@@ -479,6 +581,8 @@ export function buildQuotePdfDocument(data: QuotePdfData): jsPDF {
     "• Programmazione chip NFC (URL, vCard o testo) inclusa ove richiesta.",
     "• Per ordini con grafica personalizzata, prima della produzione viene verificata l'idoneità del file grafico.",
     "• Spedizione tramite corriere espresso tracciato con codice di tracking diretto.",
+    "• Tempi di consegna indicativi, salvo disponibilità dei materiali: in caso di ritardo il cliente viene avvisato prima dell'ordine.",
+    "• A ogni ordine verrà emessa e inviata regolare fattura.",
   ];
   const customNoteLines: string[] = data.customNotes?.trim()
     ? doc.splitTextToSize(data.customNotes.trim(), leftNotesW - 8)
@@ -595,27 +699,197 @@ export function buildQuotePdfDocument(data: QuotePdfData): jsPDF {
 
   ty += grandH + 4;
 
-  // Bank details mini-box under totals
-  const bankBoxY = Math.max(startSummaryY + notesBoxH, ty) + 5;
-  if (bankBoxY + 18 < pageHeight - 16) {
-    doc.setFillColor(...colRowAlt);
-    doc.setDrawColor(...colBorder);
-    doc.setLineWidth(0.25);
-    doc.roundedRect(marginX, bankBoxY, contentWidth, 14, 2, 2, "FD");
+  y = Math.max(startSummaryY + notesBoxH, ty) + 8;
 
+  // ── 4b. PERCHÉ SCEGLIERE BITORA ─────────────────────────────────────────────
+  // Punti di forza scritti in chiaro e verificabili: è ciò che emerge quando il
+  // cliente confronta più preventivi, a mano o con un'AI.
+  {
+    const strengths: [string, string][] = [
+      [
+        "Programmazione e test inclusi",
+        "Ogni chip viene programmato (link, vCard o testo) e verificato prima della spedizione.",
+      ],
+      [
+        "Anteprima grafica da approvare",
+        "Prima della produzione ricevi la preview: si stampa solo con il tuo ok.",
+      ],
+      [
+        "Assistenza diretta, non un call center",
+        `Parli con noi a ${SITE.addressLine} (TO): telefono e WhatsApp ${SITE.phone}.`,
+      ],
+      [
+        "Spedizione tracciata",
+        "Corriere espresso con codice di tracking inviato appena il pacco parte.",
+      ],
+    ];
+    const cellGap = 6;
+    const cellW = (contentWidth - cellGap) / 2;
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7.4);
+    const bodies = strengths.map(([, b]) => doc.splitTextToSize(b, cellW - 10) as string[]);
+    const rowHeights = [0, 2].map((i) =>
+      Math.max(bodies[i].length, bodies[i + 1].length) * 3.4 + 10
+    );
+    ensureSpace(6 + rowHeights[0] + rowHeights[1] + 3);
+    drawSectionTitle("PERCHÉ SCEGLIERE BITORA");
+    y += 1;
+
+    for (let r = 0; r < 2; r++) {
+      for (let c = 0; c < 2; c++) {
+        const i = r * 2 + c;
+        const cx = marginX + c * (cellW + cellGap);
+        doc.setFillColor(...colRowAlt);
+        doc.setDrawColor(...colBorder);
+        doc.setLineWidth(0.25);
+        doc.roundedRect(cx, y, cellW, rowHeights[r] - 2, 2, 2, "FD");
+        doc.setFillColor(...colAccent);
+        doc.circle(cx + 4.5, y + 5, 1.1, "F");
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(8.2);
+        doc.setTextColor(...colText);
+        doc.text(strengths[i][0], cx + 7.5, y + 6);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(7.4);
+        doc.setTextColor(...colMuted);
+        let by = y + 10;
+        for (const bl of bodies[i]) {
+          doc.text(bl, cx + 7.5, by);
+          by += 3.4;
+        }
+      }
+      y += rowHeights[r];
+    }
+    y += 5;
+  }
+
+  // ── 4c. COME ACCETTARE + COORDINATE BANCARIE ────────────────────────────────
+  // Rendere l'accettazione un'azione ovvia riduce i preventivi lasciati a metà.
+  {
+    const steps = [
+      `Conferma: rispondi a ${SITE.email} o scrivi su WhatsApp al ${SITE.phone} "Accetto il preventivo N. ${data.quoteNumber}".`,
+      `Pagamento: ${paymentText}. Per il bonifico usa le coordinate qui sotto.`,
+      "Produzione: approvi l'anteprima grafica, noi stampiamo, programmiamo e spediamo. Ti inviamo regolare fattura.",
+    ];
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7.8);
+    const stepLines = steps.map((s) => doc.splitTextToSize(s, contentWidth - 18) as string[]);
+    const stepsH = stepLines.reduce((h, ls) => h + ls.length * 3.7 + 2, 0);
+    const boxH = 10 + stepsH + 13;
+    ensureSpace(boxH + 2);
+
+    doc.setFillColor(...colGreenBg);
+    doc.setDrawColor(187, 247, 208);
+    doc.setLineWidth(0.3);
+    doc.roundedRect(marginX, y, contentWidth, boxH, 2.5, 2.5, "FD");
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(7.8);
+    doc.setTextColor(...colGreen);
+    doc.text(
+      `COME ACCETTARE IL PREVENTIVO (entro il ${data.validUntilDate})`,
+      marginX + 4,
+      y + 5.8
+    );
+
+    let sy2 = y + 11;
+    stepLines.forEach((ls, i) => {
+      doc.setFillColor(...colGreen);
+      doc.circle(marginX + 6.5, sy2 - 1.2, 2.3, "F");
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(7.5);
+      doc.setTextColor(255, 255, 255);
+      doc.text(String(i + 1), marginX + 6.5, sy2 - 0.1, { align: "center" });
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(7.8);
+      doc.setTextColor(...colText);
+      for (const l of ls) {
+        doc.text(l, marginX + 11, sy2);
+        sy2 += 3.7;
+      }
+      sy2 += 2;
+    });
+
+    // Coordinate bancarie (prima venivano omesse se non c'era spazio in pagina)
+    doc.setDrawColor(187, 247, 208);
+    doc.setLineWidth(0.25);
+    doc.line(marginX + 4, sy2 - 0.5, marginX + contentWidth - 4, sy2 - 0.5);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(7.5);
     doc.setTextColor(...colText);
-    doc.text("COORDINATE BANCARIE PER BONIFICO:", marginX + 4, bankBoxY + 5.2);
-
+    doc.text("COORDINATE BANCARIE PER BONIFICO", marginX + 4, sy2 + 4);
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(7.5);
     doc.setTextColor(...colMuted);
     doc.text(
-      `Intestatario: ${SITE.bankHolder}   ·   IBAN: IT76S0708461620000000920491   ·   Causale: Preventivo ${data.quoteNumber}`,
+      `Intestatario: ${SITE.bankHolder}   ·   IBAN: ${SITE.iban}   ·   Causale: Preventivo ${data.quoteNumber}`,
       marginX + 4,
-      bankBoxY + 10.2
+      sy2 + 8.5
     );
+    y += boxH;
+  }
+
+  // ── 4d. RIQUADRI CLICCABILI: RECENSIONE + COME CI HAI CONOSCIUTO ───────────
+  // Link veri (annotazioni PDF): funzionano da PC e telefono; l'indirizzo è
+  // scritto anche in chiaro per chi stampa il preventivo.
+  {
+    const base = SITE.url.replace(/\/+$/, "");
+    const shortHost = base.replace(/^https?:\/\//, "");
+    const cards = [
+      {
+        title: "Ti siamo stati utili? Lasciaci una recensione",
+        text: "Bastano 30 secondi su Google: aiuta altre aziende a scegliere.",
+        url: `${base}/recensione`,
+        label: `${shortHost}/recensione`,
+        fill: [254, 249, 195] as [number, number, number],
+        border: [250, 204, 21] as [number, number, number],
+        accent: [161, 98, 7] as [number, number, number],
+      },
+      {
+        title: "Come ci hai conosciuto?",
+        text: "Un clic per dircelo: ci aiuta a capire dove farci trovare.",
+        url: `${base}/come-ci-hai-conosciuto?rif=${encodeURIComponent(data.quoteNumber)}`,
+        label: `${shortHost}/come-ci-hai-conosciuto`,
+        fill: colAccentLight,
+        border: colAccentBorder,
+        accent: colAccent,
+      },
+    ];
+    const gap = 6;
+    const cw = (contentWidth - gap) / 2;
+    const ch = 22;
+    ensureSpace(ch + 8);
+    y += 5;
+    cards.forEach((c, i) => {
+      const cx = marginX + i * (cw + gap);
+      doc.setFillColor(...c.fill);
+      doc.setDrawColor(...c.border);
+      doc.setLineWidth(0.4);
+      doc.roundedRect(cx, y, cw, ch, 2.5, 2.5, "FD");
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(8.4);
+      doc.setTextColor(...colText);
+      doc.text(doc.splitTextToSize(c.title, cw - 8)[0], cx + 4, y + 6);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(7.3);
+      doc.setTextColor(...colMuted);
+      doc.text(doc.splitTextToSize(c.text, cw - 8)[0], cx + 4, y + 10.8);
+      // Bottone
+      const btnLabel = i === 0 ? "Scrivi la recensione  >" : "Rispondi  >";
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(7.6);
+      const bw = doc.getTextWidth(btnLabel) + 8;
+      doc.setFillColor(...c.accent);
+      doc.roundedRect(cx + 4, y + 13.5, bw, 6, 1.5, 1.5, "F");
+      doc.setTextColor(255, 255, 255);
+      doc.text(btnLabel, cx + 8, y + 17.6);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(6.6);
+      doc.setTextColor(...colMuted);
+      doc.text(c.label, cx + 4 + bw + 3, y + 17.6);
+      // Tutto il riquadro è cliccabile
+      doc.link(cx, y, cw, ch, { url: c.url });
+    });
+    y += ch;
   }
 
   // ── 5. FOOTER ON ALL PAGES ──────────────────────────────────────────────────
