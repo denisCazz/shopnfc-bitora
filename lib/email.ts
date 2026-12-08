@@ -841,3 +841,29 @@ export async function sendPasswordResetEmail({
       `,
   });
 }
+
+// ============================================================
+// COME CI HAI CONOSCIUTO (link nei preventivi PDF)
+// ============================================================
+
+export async function sendReferralSourceEmail({
+  source,
+  detail,
+  quoteRef,
+}: {
+  source: string;
+  detail: string;
+  quoteRef: string;
+}): Promise<SendEmailResult> {
+  const subject = `Come ci hai conosciuto: ${source}${quoteRef ? ` (preventivo ${quoteRef})` : ""}`;
+  const html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 560px; color: #1f2937;">
+      <h2 style="color: #0369a1; margin-bottom: 8px;">Nuova risposta: come ci hai conosciuto</h2>
+      <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+        ${quoteRow("Risposta", source)}
+        ${quoteRow("Dettaglio", detail)}
+        ${quoteRow("Preventivo", quoteRef)}
+      </table>
+    </div>`;
+  return sendEmail({ from: getFromEmail(), to: getAdminEmail(), subject, html });
+}
