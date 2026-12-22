@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
 import LandingHeader from "@/components/LandingHeader";
@@ -26,6 +26,7 @@ export async function generateMetadata({ params }: Params) {
     title: useCase.metaTitle,
     description: useCase.metaDescription,
     path: `/soluzioni/${useCase.slug}`,
+    image: useCase.photo.src,
   });
 }
 
@@ -57,9 +58,9 @@ export default async function UseCasePage({ params }: Params) {
           <span className="text-foreground">{useCase.label}</span>
         </nav>
 
-        <div className="mb-12 grid items-center gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:gap-12">
+        <div className="mb-12 grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
           <div>
-            <h1 className="text-3xl font-bold leading-tight tracking-tight text-foreground md:text-4xl">{useCase.h1}</h1>
+            <h1 className="text-4xl font-extrabold leading-none tracking-tight text-foreground md:text-5xl">{useCase.h1}</h1>
             <p className="mt-4 max-w-2xl leading-relaxed text-muted">{useCase.intro}</p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <a
@@ -69,7 +70,6 @@ export default async function UseCasePage({ params }: Params) {
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 font-bold text-accent-foreground hover:bg-accent-hover"
               >
                 Vedi prodotti e prezzi
-                <ArrowRight className="h-4 w-4" />
               </a>
               <a
                 href={whatsappUrl(`Ciao, ho una domanda su: ${useCase.label}`)}
@@ -84,26 +84,31 @@ export default async function UseCasePage({ params }: Params) {
             </div>
           </div>
 
+          <div>
+            <div className="relative mb-5 aspect-[4/3] overflow-hidden rounded-3xl bg-photo">
+              <Image src={useCase.photo.src} alt={useCase.photo.alt} fill priority sizes="(max-width: 1024px) 100vw, 540px" className="object-cover" />
+            </div>
           {main && (
             <Link
               href={`/products/${main.slug}`}
               data-umami-event="use_case_main_product"
               data-umami-event-use={useCase.slug}
-              className="group overflow-hidden rounded-2xl border border-border bg-surface transition hover:border-accent/40"
+              className="group flex items-center gap-4"
             >
-              <div className="relative aspect-[16/10] bg-white">
+              <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-2xl bg-photo">
                 {main.image && (
-                  <Image src={main.image} alt={main.name} fill priority sizes="(max-width: 1024px) 100vw, 420px" className="object-contain p-5" />
+                  <Image src={main.image} alt={main.name} fill sizes="112px" className="object-cover mix-blend-multiply" />
                 )}
               </div>
-              <div className="p-5">
-                <p className="text-xs font-semibold text-accent">Il più adatto</p>
+              <div className="min-w-0">
+                <p className="inline-block rounded-full bg-signal px-2.5 py-1 text-xs font-bold text-ink">Il più adatto</p>
                 <p className="mt-1 font-bold text-foreground group-hover:text-accent">{main.name}</p>
                 <p className="mt-1 text-sm text-muted">{useCase.whyFirst}</p>
-                <PriceDisplay price={main.price} className="mt-3 block text-xl font-bold text-foreground tabular-nums" />
+                <PriceDisplay price={main.price} className="mt-1 block font-display text-xl font-bold text-foreground tabular-nums" />
               </div>
             </Link>
           )}
+          </div>
         </div>
 
         <ProductRow
@@ -113,10 +118,10 @@ export default async function UseCasePage({ params }: Params) {
         />
 
         <section className="mb-14">
-          <h2 className="text-xl font-bold text-foreground md:text-2xl">Come si fa</h2>
+          <h2 className="text-2xl font-bold text-foreground md:text-3xl">Come si fa</h2>
           <ol className="mt-5 grid gap-6 md:grid-cols-3">
             {useCase.steps.map((step, i) => (
-              <li key={step.title} className="border-t-2 border-accent pt-4">
+              <li key={step.title} className="border-t-4 border-signal pt-4">
                 <h3 className="font-semibold text-foreground">{i + 1}. {step.title}</h3>
                 <p className="mt-1 text-sm leading-relaxed text-muted">{step.body}</p>
               </li>

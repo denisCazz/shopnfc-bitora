@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Tag, tessere, braccialetti e lettori NFC. Programmazione inclusa.",
     start_url: "/",
     display: "standalone",
-    background_color: "#f1f5f9",
-    theme_color: "#0369a1",
+    background_color: "#ffffff",
+    theme_color: "#ffd51f",
     icons: [
       {
         src: "/nfc-facile-icon.svg",

@@ -10,8 +10,7 @@ type Props = {
 };
 
 export default function BrandLogo({ tone = "default", size = 40, hideTextOnMobile = false, priority = false }: Props) {
-  const nfcClass = tone === "light" ? "text-white" : "text-foreground";
-  const facileClass = tone === "light" ? "text-sky-300" : "text-accent";
+  const textClass = tone === "light" ? "text-white" : "text-foreground";
   return (
     <span className="flex items-center gap-2.5">
       <Image
@@ -19,15 +18,14 @@ export default function BrandLogo({ tone = "default", size = 40, hideTextOnMobil
         alt={SITE.name}
         width={size}
         height={size}
-        className="rounded-xl"
         style={{ width: size, height: size }}
         priority={priority}
+        unoptimized
       />
       <span
-        className={`${hideTextOnMobile ? "hidden sm:flex" : "flex"} items-baseline gap-1 tracking-tight text-[17px] leading-none`}
+        className={`${hideTextOnMobile ? "hidden sm:flex" : "flex"} font-display text-xl font-extrabold leading-none tracking-tight ${textClass}`}
       >
-        <span className={`font-extrabold ${nfcClass}`}>NFC</span>
-        <span className={`font-semibold ${facileClass}`}>Facile</span>
+        {SITE.name}
       </span>
     </span>
   );

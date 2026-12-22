@@ -37,7 +37,7 @@ export default function CategoryPills({
           onClick={() => onSelect(null)}
           className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all duration-200 ${
             activeCategory === null
-              ? "bg-accent text-white shadow-md shadow-accent/20"
+              ? "bg-accent text-accent-foreground shadow-md shadow-accent/20"
               : "bg-surface border border-border text-muted hover:bg-surface-hover hover:text-foreground hover:border-border-hover"
           }`}
         >
@@ -47,7 +47,7 @@ export default function CategoryPills({
           const Icon = cat.icon ? iconMap[cat.icon] : undefined;
           const className = `flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all duration-200 ${
             activeCategory === cat.slug
-              ? "bg-accent text-white shadow-md shadow-accent/20"
+              ? "bg-accent text-accent-foreground shadow-md shadow-accent/20"
               : "bg-surface border border-border text-muted hover:bg-surface-hover hover:text-foreground hover:border-border-hover"
           }`;
           if (useLinks) {

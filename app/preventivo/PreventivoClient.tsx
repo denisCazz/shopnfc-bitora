@@ -335,7 +335,7 @@ export default function PreventivoClient({
 
               <div className="rounded-3xl bg-slate-950 text-white p-6 md:p-8 flex flex-col md:flex-row md:items-center gap-6 justify-between">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-sky-300 mb-2">{t("quote.summary")}</p>
+                  <p className="text-xs font-bold text-sky-300 mb-2">{t("quote.summary")}</p>
                   <p className="text-xl font-bold">
                     {quantity.toLocaleString("it-IT")} pz · {formatLabel}
                   </p>
@@ -356,7 +356,7 @@ export default function PreventivoClient({
                   <button
                     type="submit"
                     disabled={sending}
-                    className="inline-flex items-center justify-center gap-2 rounded-full bg-sky-500 px-7 py-3.5 font-bold text-white transition hover:bg-sky-400 disabled:opacity-60"
+                    className="inline-flex items-center justify-center gap-2 rounded-full bg-sky-500 px-7 py-3.5 font-bold text-white transition hover:bg-sky-600 disabled:opacity-60"
                   >
                     {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                     {sending ? t("quote.sending") : t("quote.cta_send")}

@@ -17,10 +17,8 @@ import { minOrderTotal } from "@/lib/volume-pricing";
 
 export default function ProductCard({
   product,
-  index = 0,
 }: {
   product: Product;
-  index?: number;
 }) {
   const [imgError, setImgError] = useState(false);
   const { addItem, openCart } = useCart();
@@ -126,19 +124,18 @@ export default function ProductCard({
     setBoardDisplayText("");
   }
 
-  const cardButtonClass = `mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-bold transition-all duration-200 sm:text-sm ${
+  const cardButtonClass = `mt-3 flex w-full items-center justify-center gap-1.5 rounded-full px-3 py-2.5 text-sm font-bold transition-colors ${
     outOfStock
       ? "cursor-not-allowed bg-stone-200 text-stone-500"
-      : "bg-sky-500 text-white hover:bg-sky-600 hover:shadow-lg hover:shadow-sky-500/25 active:scale-[0.98]"
+      : "bg-accent-soft text-accent hover:bg-accent hover:text-accent-foreground"
   }`;
 
   return (
     <div
-      className="product-card-in group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface transition-all duration-300 hover:border-accent/30 hover:shadow-xl hover:shadow-sky-500/10"
-      style={{ animationDelay: `${Math.min(index * 40, 240)}ms` }}
+      className="group relative flex h-full flex-col"
     >
       <Link href={`/products/${product.slug}`} className="flex flex-1 flex-col">
-        <div className="relative aspect-square overflow-hidden bg-white">
+        <div className="relative aspect-square overflow-hidden rounded-2xl bg-photo">
           {product.image && !imgError ? (
             <Image
               src={product.image}
@@ -146,7 +143,7 @@ export default function ProductCard({
               fill
               sizes="(max-width: 640px) 50vw, (max-width: 1280px) 33vw, 280px"
               quality={85}
-              className="object-contain p-3 transition-transform duration-500 group-hover:scale-105"
+              className="object-cover mix-blend-multiply"
               onError={() => setImgError(true)}
             />
           ) : (
@@ -156,30 +153,30 @@ export default function ProductCard({
           )}
 
           {outOfStock && (
-            <span className="absolute left-2.5 top-2.5 z-10 rounded-md bg-red-600 px-2 py-0.5 text-[10px] font-bold uppercase text-white">
+            <span className="absolute left-2.5 top-2.5 z-10 rounded-md bg-red-600 px-2 py-0.5 text-[10px] font-bold text-white">
               {t("product.out_of_stock")}
             </span>
           )}
           {!outOfStock && needsPrintOption && (
-            <span className="absolute left-2.5 top-2.5 z-10 rounded-md bg-slate-950 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+            <span className="absolute left-2.5 top-2.5 z-10 rounded-full bg-signal px-2.5 py-1 text-xs font-bold text-ink">
               {t("card.printable")}
             </span>
           )}
         </div>
 
-        <div className="flex flex-1 flex-col px-3 pt-3 sm:px-4">
-          <p className="mb-1 truncate text-[10px] font-semibold uppercase tracking-wider text-muted">
+        <div className="flex flex-1 flex-col pt-3">
+          <p className="mb-1 truncate text-xs text-muted">
             {t(`cat.${product.categorySlug}`) || product.category}
           </p>
-          <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-foreground transition-colors group-hover:text-accent">
+          <h3 className="line-clamp-2 text-base font-semibold leading-snug text-foreground transition-colors group-hover:text-accent">
             {localizedName}
           </h3>
           <div className="mt-auto pt-2">
             <PriceDisplay
               price={product.price}
-              className={`text-lg font-bold tabular-nums ${dealerDiscount ? "" : "text-foreground"}`}
+              className={`font-display text-2xl font-bold tabular-nums ${dealerDiscount ? "" : "text-foreground"}`}
             />
-            <p className="text-[11px] text-muted">
+            <p className="text-xs text-muted">
               {minQuantity > 1
                 ? `${t("card.min_qty").replace("{n}", String(minQuantity))} · ${formatCatalogPrice(
                     dealerDiscount ? discountedPrice * minQuantity : minOrderTotal(product.price, minQuantity)
@@ -190,7 +187,7 @@ export default function ProductCard({
         </div>
       </Link>
 
-      <div className="px-3 pb-3 sm:px-4 sm:pb-4">
+      <div className="pb-1">
         {needsPrintOption && !outOfStock ? (
           <Link href={`/products/${product.slug}`} className={cardButtonClass}>
             <Palette className="h-4 w-4" />
@@ -302,7 +299,7 @@ export default function ProductCard({
                   (boardStoves.length > 0 ? boardStoveId === "" : !boardStoveText.trim()) ||
                   !boardDisplayText.trim())
               }
-              className="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-sky-600 text-white font-semibold text-sm flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none hover:shadow-lg hover:shadow-sky-500/25 transition-all"
+              className="w-full py-2.5 rounded-xl bg-sky-500 text-white font-semibold text-sm flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none hover:bg-sky-600 transition-all"
             >
               <ShoppingCart className="w-4 h-4" />
               {t("product.add_to_cart")}

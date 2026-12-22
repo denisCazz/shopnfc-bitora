@@ -70,7 +70,7 @@ export default function CookieBanner() {
               <div className="flex gap-3 mt-4 sm:ml-14 flex-wrap">
               <button
                 onClick={accept}
-                className="px-5 py-2 rounded-xl bg-gradient-to-r from-sky-400 to-sky-600 text-white text-sm font-semibold hover:shadow-lg hover:shadow-sky-500/25 transition-all duration-200"
+                className="px-5 py-2 rounded-xl bg-sky-500 text-white text-sm font-semibold hover:bg-sky-600 transition-all duration-200"
               >
                 {t("cookie.accept")}
               </button>

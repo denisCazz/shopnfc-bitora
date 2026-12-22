@@ -1,15 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Gabarito, Hanken_Grotesk } from "next/font/google";
 import "./globals.css";
 import AppProviders from "@/components/AppProviders";
 import EnvBanner from "@/components/EnvBanner";
 import { SITE } from "@/lib/site";
 
-const jakarta = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-});
+const hanken = Hanken_Grotesk({ variable: "--font-hanken", subsets: ["latin"] });
+const gabarito = Gabarito({ variable: "--font-gabarito", subsets: ["latin"] });
 
 const siteUrl = SITE.url;
 
@@ -80,7 +77,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="it" suppressHydrationWarning>
+    <html lang="it" className={`${hanken.variable} ${gabarito.variable}`} suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -88,7 +85,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${jakarta.variable} antialiased`}>
+      <body className="antialiased">
         <EnvBanner />
         <AppProviders>{children}</AppProviders>
       </body>

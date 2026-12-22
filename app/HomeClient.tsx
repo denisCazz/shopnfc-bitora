@@ -9,7 +9,7 @@ import TrustBar from "@/components/TrustBar";
 import Footer from "@/components/Footer";
 import Hero from "@/components/Hero";
 import PurchaseSteps from "@/components/PurchaseSteps";
-import ShopByUse from "@/components/home/ShopByUse";
+import UseCaseGallery from "@/components/UseCaseGallery";
 import MostViewed from "@/components/home/MostViewed";
 import { useLocale } from "@/lib/locale-context";
 import type { Product } from "@/data/products";
@@ -47,14 +47,14 @@ export default function HomeClient({
         sidebarOpen={sidebarOpen}
         user={user}
       />
-      <Hero />
+      <Hero products={products} />
       <TrustBar />
-      <ShopByUse products={products} />
       <MostViewed products={products} />
+      <UseCaseGallery />
 
-      <main id="prodotti" className="flex-1 max-w-[1200px] mx-auto w-full px-5 md:px-8 pt-10 pb-14 scroll-mt-16">
+      <main id="prodotti" className="flex-1 max-w-[1200px] mx-auto w-full px-5 md:px-8 pt-14 pb-16 scroll-mt-16">
         <div className="mb-2 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-          <h2 className="text-2xl md:text-3xl font-bold tracking-tight">{t("grid.title")}</h2>
+          <h2 className="text-3xl md:text-4xl font-bold tracking-tight">{t("grid.title")}</h2>
           <p className="hidden text-sm text-muted sm:block">{t("home.catalog_sub")}</p>
         </div>
         <CatalogToolbar

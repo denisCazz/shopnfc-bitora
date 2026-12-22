@@ -28,6 +28,7 @@ import JsonLd from "@/components/JsonLd";
 import DeliveryEstimate from "@/components/product/DeliveryEstimate";
 import BuyBoxTrust from "@/components/product/BuyBoxTrust";
 import MobileBuyBar from "@/components/product/MobileBuyBar";
+import { getUseCaseForProduct } from "@/lib/use-cases";
 import AddOnProducts from "@/components/product/AddOnProducts";
 
 export async function generateStaticParams() {
@@ -83,6 +84,7 @@ export default async function ProductDetailPage({
   const quoteFormat = quoteFormatForCategory(product.categorySlug);
   const productDescription = product.descriptionShort || product.description;
   const inStock = product.stockQuantity > 0;
+  const useCase = getUseCaseForProduct(product.slug);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -110,7 +112,7 @@ export default async function ProductDetailPage({
         ]}
       />
       <ProductDetailClient user={user} categories={categories}>
-        <main className="flex-1 max-w-7xl mx-auto w-full px-4 py-8">
+        <main className="flex-1 max-w-[1200px] mx-auto w-full px-5 md:px-8 py-8">
           {/* Breadcrumb */}
           <nav className="flex items-center gap-1.5 text-xs sm:text-sm text-muted mb-6 overflow-x-auto scrollbar-none lowercase">
             <Link href="/" className="hover:text-accent transition-colors shrink-0"><TranslatedText k="breadcrumb.home" /></Link>
@@ -130,7 +132,7 @@ export default async function ProductDetailPage({
             </span>
           </nav>
 
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-12">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_420px] lg:grid-rows-[auto_1fr] lg:gap-x-12">
             {/* Images */}
             <div className="lg:col-start-1 lg:row-start-1">
               {product.images.length > 0 ? (
@@ -139,14 +141,14 @@ export default async function ProductDetailPage({
                   productName={product.name}
                 />
               ) : (
-                <div className="relative aspect-square bg-gradient-to-br from-stone-50 to-sky-50/30 rounded-2xl border border-border overflow-hidden">
+                <div className="relative aspect-square bg-photo rounded-2xl border border-border overflow-hidden">
                   {product.image ? (
                     <Image
                       src={product.image}
                       alt={product.name}
                       fill
                       sizes="(max-width: 1024px) 100vw, 50vw"
-                      className="object-contain p-8"
+                      className="object-cover mix-blend-multiply"
                       priority
                     />
                   ) : (
@@ -175,7 +177,7 @@ export default async function ProductDetailPage({
                   >
                     <TranslatedText k={`cat.${product.categorySlug}`} />
                   </Link>
-                  <h1 className="text-2xl lg:text-3xl font-bold text-foreground leading-tight">
+                  <h1 className="text-3xl lg:text-4xl font-bold text-foreground leading-[1.05] tracking-tight">
                     <LocalizedText
                       it={product.name_it}
                       en={product.name_en}
@@ -189,9 +191,9 @@ export default async function ProductDetailPage({
                   )}
                 </div>
 
-                <div className="rounded-2xl border-2 border-accent/20 bg-surface p-4 shadow-xl shadow-sky-500/5 space-y-4">
+                <div className="rounded-2xl border border-border bg-surface p-5 space-y-4">
                   <div>
-                    <div className="text-3xl font-bold text-foreground tabular-nums">
+                    <div className="font-display text-4xl font-bold text-foreground tabular-nums">
                       <PriceDisplay price={product.price} />
                     </div>
                     <ProductVatLabel
@@ -313,7 +315,7 @@ export default async function ProductDetailPage({
             {/* Descrizione */}
             <div className="lg:col-start-1 lg:row-start-2 space-y-6">
               <section>
-                <h2 className="mb-3 text-lg font-bold text-foreground">Descrizione</h2>
+                <h2 className="mb-3 text-2xl font-bold text-foreground">Descrizione</h2>
                 <p className="text-muted leading-relaxed whitespace-pre-line">
                   <LocalizedText
                     it={product.description_it || product.descriptionShort_it}
@@ -326,7 +328,7 @@ export default async function ProductDetailPage({
               </section>
               {compatibleStoves.length > 0 && (
                 <div className="bg-sky-50/50 dark:bg-sky-950/20 border border-sky-200/60 dark:border-sky-800/40 rounded-xl p-4">
-                  <p className="text-xs font-semibold text-muted uppercase tracking-wide mb-2">Chip compatibili</p>
+                  <p className="text-xs font-semibold text-muted mb-2">Chip compatibili</p>
                   <div className="flex flex-wrap gap-2">
                     {compatibleStoves.map((s) => (
                       <Link
@@ -339,6 +341,21 @@ export default async function ProductDetailPage({
                     ))}
                   </div>
                 </div>
+              )}
+              {useCase && (
+                <Link
+                  href={`/soluzioni/${useCase.slug}`}
+                  data-umami-event="product_use_case"
+                  data-umami-event-use={useCase.slug}
+                  className="group block"
+                >
+                  <span className="relative block aspect-[16/9] overflow-hidden rounded-3xl bg-photo">
+                    <Image src={useCase.photo.src} alt={useCase.photo.alt} fill sizes="(max-width: 1024px) 100vw, 660px" className="object-cover" />
+                  </span>
+                  <span className="mt-3 block font-display text-xl font-bold text-foreground">{useCase.label}</span>
+                  <span className="mt-1 block font-semibold text-accent underline underline-offset-4">Guarda come si usa</span>
+                  <span className="mt-1 block text-xs text-muted">Immagine illustrativa.</span>
+                </Link>
               )}
             </div>
           </div>

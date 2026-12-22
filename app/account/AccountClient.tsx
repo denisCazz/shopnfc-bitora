@@ -198,7 +198,7 @@ export default function AccountClient({
           <div className="bg-surface rounded-2xl border border-[var(--color-muted)]/30 p-6">
             <div className="flex items-center gap-2 mb-4">
               <User className="w-4 h-4 text-[var(--color-accent)]" />
-              <h2 className="text-sm font-semibold text-[var(--color-foreground)] uppercase tracking-wide">
+              <h2 className="text-sm font-semibold text-[var(--color-foreground)] ">
                 {t("account.personal_info")}
               </h2>
             </div>
@@ -260,7 +260,7 @@ export default function AccountClient({
           <div className="bg-surface rounded-2xl border border-[var(--color-muted)]/30 p-6">
             <div className="flex items-center gap-2 mb-4">
               <MapPin className="w-4 h-4 text-[var(--color-accent)]" />
-              <h2 className="text-sm font-semibold text-[var(--color-foreground)] uppercase tracking-wide">
+              <h2 className="text-sm font-semibold text-[var(--color-foreground)] ">
                 {t("account.address")}
               </h2>
             </div>
@@ -345,7 +345,7 @@ export default function AccountClient({
             <div className="bg-surface rounded-2xl border border-[var(--color-muted)]/30 p-6">
               <div className="flex items-center gap-2 mb-4">
                 <Building2 className="w-4 h-4 text-[var(--color-accent)]" />
-                <h2 className="text-sm font-semibold text-[var(--color-foreground)] uppercase tracking-wide">
+                <h2 className="text-sm font-semibold text-[var(--color-foreground)] ">
                   {t("account.dealer_info")}
                 </h2>
               </div>
@@ -374,7 +374,7 @@ export default function AccountClient({
           <div className="bg-surface rounded-2xl border border-[var(--color-muted)]/30 p-6">
             <div className="flex items-center gap-2 mb-4">
               <Monitor className="w-4 h-4 text-[var(--color-accent)]" />
-              <h2 className="text-sm font-semibold text-[var(--color-foreground)] uppercase tracking-wide">
+              <h2 className="text-sm font-semibold text-[var(--color-foreground)] ">
                 {t("account.preferences")}
               </h2>
             </div>

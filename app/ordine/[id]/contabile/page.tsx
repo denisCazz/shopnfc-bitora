@@ -63,7 +63,7 @@ export default async function ReceiptUploadPage({
             </p>
             <Link
               href="/account/orders"
-              className="mt-6 inline-flex px-6 py-3 rounded-xl bg-gradient-to-r from-sky-400 to-sky-600 text-white font-semibold"
+              className="mt-6 inline-flex px-6 py-3 rounded-xl bg-sky-500 text-white font-semibold"
             >
               I miei ordini
             </Link>

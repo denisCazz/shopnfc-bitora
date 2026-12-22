@@ -515,7 +515,7 @@ export default function CheckoutClient() {
         <p className="text-sm text-muted mb-6">{t("cart.empty.cta")}</p>
         <Link
           href="/"
-          className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-sky-600 text-white text-sm font-semibold hover:shadow-lg hover:shadow-sky-500/25 transition-all"
+          className="px-6 py-2.5 rounded-xl bg-sky-500 text-white text-sm font-semibold hover:bg-sky-600 transition-all"
         >
           {t("checkout.empty.cta")}
         </Link>
@@ -1180,7 +1180,7 @@ export default function CheckoutClient() {
                       <p className="font-semibold text-foreground text-sm">
                         Carta di Credito / Debito, Apple Pay, Google Pay
                       </p>
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300">
                         Immediato
                       </span>
                     </div>
@@ -1223,7 +1223,7 @@ export default function CheckoutClient() {
                       <p className="font-semibold text-foreground text-sm">
                         Bonifico Bancario Anticipato
                       </p>
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-stone-200 dark:bg-stone-800 text-foreground/80">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-stone-200 dark:bg-stone-800 text-foreground/80">
                         B2B / Aziende
                       </span>
                     </div>
@@ -1306,7 +1306,7 @@ export default function CheckoutClient() {
               (hasPrint && !graphicDisclaimer) ||
               belowMinItems.length > 0
             }
-            className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-sky-400 to-sky-600 text-white font-bold text-base hover:shadow-lg hover:shadow-sky-500/25 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+            className="w-full py-3.5 px-6 rounded-xl bg-sky-500 text-white font-bold text-base hover:bg-sky-600 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0"
           >
             {paying ? (
               <>

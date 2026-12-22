@@ -3,50 +3,114 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-background: #f8fafc;
-  --color-foreground: #020617;
-  --color-muted: #64748b;
+  /* Marchio: giallo = segnale, blu = azione, inchiostro = testo */
+  --color-signal: #ffd51f;
+  --color-ink: #16203a;
+  --color-photo: #f0f2f6;
+
+  --color-background: #ffffff;
+  --color-foreground: #16203a;
+  --color-muted: #59647f;
   --color-surface: #ffffff;
-  --color-surface-hover: #eef2f7;
-  --color-surface-alt: #eef2f7;
-  --color-border: #dbe3ee;
-  --color-border-hover: #c6d2e3;
-  --color-accent: #0369a1;
-  --color-accent-hover: #075985;
+  --color-surface-hover: #f0f2f6;
+  --color-surface-alt: #f0f2f6;
+  --color-border: #dde1ea;
+  --color-border-hover: #b9c1d1;
+  --color-accent: #1d4fd7;
+  --color-accent-hover: #1742b8;
   --color-accent-foreground: #ffffff;
-  --color-accent-glow: rgba(3, 105, 161, 0.22);
-  --font-sans: var(--font-jakarta);
+  --color-accent-soft: #e6ecff;
+  --color-accent-glow: rgba(29, 79, 215, 0.22);
+
+  /* Scale Tailwind riallineate al marchio: le pagine che le usano cambiano insieme */
+  --color-sky-50: #eff3ff;
+  --color-sky-100: #dfe7ff;
+  --color-sky-200: #c3d1ff;
+  --color-sky-300: #9db4ff;
+  --color-sky-400: #7b9bff;
+  --color-sky-500: #1d4fd7;
+  --color-sky-600: #1742b8;
+  --color-sky-700: #143894;
+  --color-sky-800: #122d73;
+  --color-sky-900: #10265c;
+  --color-sky-950: #0c1a40;
+  --color-slate-50: #f5f6f9;
+  --color-slate-100: #eceff4;
+  --color-slate-200: #dde1ea;
+  --color-slate-300: #c0c7d6;
+  --color-slate-400: #97a1b8;
+  --color-slate-500: #65718f;
+  --color-slate-600: #4d5b80;
+  --color-slate-700: #36446b;
+  --color-slate-800: #28355a;
+  --color-slate-900: #1c2846;
+  --color-slate-950: #16203a;
+  --color-stone-50: #f5f6f9;
+  --color-stone-100: #eceff4;
+  --color-stone-200: #dde1ea;
+  --color-stone-300: #c0c7d6;
+  --color-stone-400: #97a1b8;
+  --color-stone-500: #65718f;
+  --color-stone-600: #4d5b80;
+  --color-stone-700: #36446b;
+  --color-stone-800: #28355a;
+  --color-stone-900: #1c2846;
+  --color-stone-950: #16203a;
+
+  --font-sans: var(--font-hanken);
+  --font-display: var(--font-gabarito);
 }
 
-@keyframes product-card-in {
-  from {
-    opacity: 0;
-    transform: translateY(1rem);
+@layer base {
+  h1, h2, h3 {
+    font-family: var(--font-display), system-ui, sans-serif;
+    text-wrap: balance;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
   }
 }
 
-.product-card-in {
-  opacity: 0;
-  animation: product-card-in 0.35s ease-out forwards;
+/* Il tocco: telefono che si avvicina, antenna che risponde, schermata che si apre */
+@keyframes tap-phone {
+  0% { transform: translateX(22%); }
+  45% { transform: translateX(-4%); }
+  100% { transform: translateX(0); }
+}
+@keyframes tap-ring {
+  0%, 30% { transform: scale(0.86); opacity: 0; }
+  60% { transform: scale(1.03); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes tap-screen {
+  0%, 45% { transform: translateY(35%); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+.tap-phone { animation: tap-phone 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+.tap-ring { animation: tap-ring 0.7s ease-out backwards; }
+.tap-screen { animation: tap-screen 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tap-phone, .tap-ring, .tap-screen { animation: none; }
+  html { scroll-behavior: auto !important; }
 }
 
 .dark {
-  --color-background: #334155;
-  --color-foreground: #f1f5f9;
-  --color-muted: #94a3b8;
-  --color-surface: #475569;
-  --color-surface-hover: #64748b;
-  --color-surface-alt: #1e293b;
-  --color-border: rgba(241, 245, 249, 0.16);
-  --color-border-hover: rgba(241, 245, 249, 0.28);
-  --color-accent: #38bdf8;
-  --color-accent-hover: #0ea5e9;
-  --color-accent-foreground: #0f172a;
-  --color-accent-glow: rgba(56, 189, 248, 0.22);
+  --color-photo: #e3e7ef;
+  --color-background: #111930;
+  --color-foreground: #f2f4f9;
+  --color-muted: #a9b3ca;
+  --color-surface: #1a2442;
+  --color-surface-hover: #263256;
+  --color-surface-alt: #0c1326;
+  --color-border: rgba(242, 244, 249, 0.16);
+  --color-border-hover: rgba(242, 244, 249, 0.32);
+  --color-accent: #9db4ff;
+  --color-accent-hover: #bccbff;
+  --color-accent-foreground: #16203a;
+  --color-accent-soft: #2a3a6d;
+  --color-accent-glow: rgba(157, 180, 255, 0.22);
 }
 
 * {
@@ -101,13 +165,13 @@ a, button, input, select, textarea, [role="button"] {
 }
 
 ::selection {
-  background: #f5f5f7;
-  color: #000000;
+  background: #ffd51f;
+  color: #16203a;
 }
 
 .dark ::selection {
-  background: #f5f5f7;
-  color: #000000;
+  background: #ffd51f;
+  color: #16203a;
 }
 
 .sl-btn-primary {
@@ -117,7 +181,7 @@ a, button, input, select, textarea, [role="button"] {
   gap: 0.5rem;
   border-radius: 980px;
   padding: 0.9rem 1.7rem;
-  background: #0369a1;
+  background: #1d4fd7;
   color: #ffffff;
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -125,7 +189,7 @@ a, button, input, select, textarea, [role="button"] {
 }
 .sl-btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 30px rgba(3, 105, 161, 0.28);
+  box-shadow: 0 10px 30px rgba(29, 79, 215, 0.28);
 }
 .sl-btn-secondary {
   display: inline-flex;
@@ -144,10 +208,8 @@ a, button, input, select, textarea, [role="button"] {
   background: #f8fafc;
 }
 .eyebrow {
-  font-size: 0.72rem;
+  font-size: 0.9rem;
   font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
   color: var(--color-muted);
 }
 

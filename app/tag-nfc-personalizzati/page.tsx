@@ -96,7 +96,7 @@ export default async function TagNfcPersonalizzatiPage() {
           <div className="flex flex-col sm:flex-row gap-3 mb-6">
             <Link
               href="/assistente"
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-sky-500 px-6 py-3.5 font-bold text-white hover:bg-sky-400"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-sky-500 px-6 py-3.5 font-bold text-white hover:bg-sky-600"
             >
               Pre-compila il carrello con l&apos;AI →
             </Link>

@@ -10,6 +10,8 @@ export interface UseCase {
   metaDescription: string;
   h1: string;
   intro: string;
+  /** Foto illustrativa dell'uso (generata, senza marchi). */
+  photo: { src: string; alt: string };
   /** Prodotti consigliati, dal più adatto. Il primo è quello in evidenza. */
   productSlugs: string[];
   whyFirst: string;
@@ -27,6 +29,7 @@ const PHONES_FAQ = {
 export const USE_CASES: UseCase[] = [
   {
     slug: "recensioni-google-nfc",
+    photo: { src: "/uses/recensioni-google-nfc.webp", alt: "Cliente avvicina il telefono a un tag NFC bianco sul banco di un bar" },
     label: "Tag NFC per recensioni Google",
     metaTitle: "Tag NFC per recensioni Google: adesivi e card programmati",
     metaDescription:
@@ -54,6 +57,7 @@ export const USE_CASES: UseCase[] = [
   },
   {
     slug: "biglietti-da-visita-nfc",
+    photo: { src: "/uses/biglietti-da-visita-nfc.webp", alt: "Tessera NFC in bambù avvicinata a un telefono in fiera" },
     label: "Biglietti da visita NFC",
     metaTitle: "Biglietti da visita NFC personalizzati con logo",
     metaDescription:
@@ -81,6 +85,7 @@ export const USE_CASES: UseCase[] = [
   },
   {
     slug: "menu-digitale-nfc",
+    photo: { src: "/uses/menu-digitale-nfc.webp", alt: "Telefono avvicinato a un tag NFC sul tavolo di un ristorante" },
     label: "Menu digitale NFC per ristoranti",
     metaTitle: "Menu digitale NFC per ristoranti, bar e hotel",
     metaDescription:
@@ -108,6 +113,7 @@ export const USE_CASES: UseCase[] = [
   },
   {
     slug: "braccialetti-nfc-eventi",
+    photo: { src: "/uses/braccialetti-nfc-eventi.webp", alt: "Lettura di un braccialetto NFC blu al check-in di un evento" },
     label: "Braccialetti NFC per eventi",
     metaTitle: "Braccialetti NFC per eventi, festival e resort",
     metaDescription:
@@ -135,6 +141,7 @@ export const USE_CASES: UseCase[] = [
   },
   {
     slug: "controllo-accessi-nfc",
+    photo: { src: "/uses/controllo-accessi-nfc.webp", alt: "Tessera NFC appoggiata su un lettore da banco in reception" },
     label: "Controllo accessi NFC",
     metaTitle: "Controllo accessi NFC: kit, badge e lettori",
     metaDescription:
@@ -162,6 +169,7 @@ export const USE_CASES: UseCase[] = [
   },
   {
     slug: "tag-nfc-manutenzione",
+    photo: { src: "/uses/tag-nfc-manutenzione.webp", alt: "Tecnico avvicina il telefono a un tag NFC fissato su un macchinario" },
     label: "Tag NFC per manutenzione e inventario",
     metaTitle: "Tag NFC per manutenzione, macchinari e inventario",
     metaDescription:
@@ -188,6 +196,15 @@ export const USE_CASES: UseCase[] = [
     ],
   },
 ];
+
+/** Prima pagina d'uso in cui il prodotto è consigliato. */
+export function getUseCaseForProduct(productSlug: string): UseCase | null {
+  return (
+    USE_CASES.find((u) => u.productSlugs[0] === productSlug) ??
+    USE_CASES.find((u) => u.productSlugs.includes(productSlug)) ??
+    null
+  );
+}
 
 export function getUseCase(slug: string): UseCase | null {
   return USE_CASES.find((u) => u.slug === slug) ?? null;

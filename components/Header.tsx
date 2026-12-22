@@ -195,7 +195,7 @@ export default function Header({
     >
       {/* Main navbar */}
       <div className={scrolled ? "" : ""}>
-        <div className="max-w-7xl mx-auto px-4 md:px-8 lg:px-12 flex items-center justify-between h-16 sm:h-[72px] gap-2 sm:gap-3">
+        <div className="max-w-[1200px] mx-auto px-4 md:px-8 flex items-center justify-between h-16 sm:h-[72px] gap-2 sm:gap-3">
           {/* Left: hamburger + logo */}
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0 min-w-0">
             <button
@@ -206,7 +206,7 @@ export default function Header({
               {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
             <Link href="/" className="flex items-center gap-2.5 group shrink-0">
-              <BrandLogo size={38} hideTextOnMobile priority />
+              <BrandLogo size={36} priority />
             </Link>
             <Link
               href="/assistente"
@@ -324,7 +324,7 @@ export default function Header({
                   aria-label="Menu utente"
                 >
                   <div className="relative">
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-sky-400 to-sky-600 flex items-center justify-center ring-2 ring-sky-300/40 dark:ring-sky-500/30 shadow-sm">
+                    <div className="w-8 h-8 rounded-full bg-sky-500 flex items-center justify-center ring-2 ring-sky-300/40 dark:ring-sky-500/30 shadow-sm">
                       <span className="text-[13px] font-bold text-white leading-none">
                         {(user.firstName?.[0] || user.email[0]).toUpperCase()}
                       </span>
@@ -342,7 +342,7 @@ export default function Header({
                     {/* Profile header */}
                     <div className="px-4 pt-4 pb-3 border-b border-border/60">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-sky-400 to-sky-600 flex items-center justify-center ring-2 ring-sky-300/40 dark:ring-sky-500/30 shrink-0">
+                        <div className="w-10 h-10 rounded-full bg-sky-500 flex items-center justify-center ring-2 ring-sky-300/40 dark:ring-sky-500/30 shrink-0">
                           <span className="text-base font-bold text-white leading-none">
                             {(user.firstName?.[0] || user.email[0]).toUpperCase()}
                           </span>
@@ -427,7 +427,7 @@ export default function Header({
                 </Link>
                 <Link
                   href="/register"
-                  className="hidden sm:inline px-2 py-2 text-sm text-muted hover:text-accent transition-colors"
+                  className="hidden 2xl:inline px-2 py-2 text-sm text-muted hover:text-accent transition-colors"
                   aria-label={t("auth.register")}
                 >
                   {t("auth.register")}
@@ -448,7 +448,7 @@ export default function Header({
               {totalItems > 0 && (
                 <span
                   key={totalItems}
-                  className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] bg-accent rounded-full text-[10px] font-bold text-white flex items-center justify-center leading-none px-1 animate-cart-bounce"
+                  className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] bg-accent rounded-full text-[10px] font-bold text-accent-foreground flex items-center justify-center leading-none px-1 animate-cart-bounce"
                 >
                   {totalItems > 99 ? "99+" : totalItems}
                 </span>
@@ -460,7 +460,7 @@ export default function Header({
 
       {/* Mobile search expanded */}
       {mobileSearch && (
-        <div className="md:hidden px-4 pb-3 border-b border-border/50bg-surface" ref={mobileSearchRef}>
+        <div className="md:hidden px-4 pb-3 border-b border-border/50 bg-surface" ref={mobileSearchRef}>
           <div className="relative mt-3">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted pointer-events-none" />
             {searching && <Loader2 className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted animate-spin" />}

@@ -312,7 +312,7 @@ export default function AiShopAssistant({
         }`}
       >
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <span className="inline-flex items-center gap-2 rounded-full bg-sky-500/15 border border-sky-400/30 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-sky-300">
+          <span className="inline-flex items-center gap-2 rounded-full bg-sky-500/15 border border-sky-400/30 px-3.5 py-1 text-xs font-bold text-sky-300">
             <Sparkles className="h-3.5 w-3.5 text-sky-400" />
             AI Shop Assistant · Carrello Istantaneo
           </span>
@@ -346,7 +346,7 @@ export default function AiShopAssistant({
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mr-1">
+              <span className="text-[11px] font-semibold text-slate-400 mr-1">
                 Esempi rapidi:
               </span>
               {QUICK_PROMPTS.map((q) => (
@@ -367,7 +367,7 @@ export default function AiShopAssistant({
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-sky-400 to-sky-600 px-6 py-3.5 text-sm md:text-base font-bold text-white shadow-lg shadow-sky-500/25 transition hover:-translate-y-0.5 hover:from-sky-300 hover:to-sky-500 disabled:opacity-60 cursor-pointer"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-sky-500 px-6 py-3.5 text-sm md:text-base font-bold text-white shadow-lg shadow-sky-500/25 transition hover:-translate-y-0.5 hover:from-sky-300 hover:to-sky-500 disabled:opacity-60 cursor-pointer"
             >
               {loading ? (
                 <>
@@ -466,11 +466,11 @@ export default function AiShopAssistant({
                       <div className="min-w-0 flex-1 space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
                           {item.badge && (
-                            <span className="rounded-md bg-sky-500/25 border border-sky-400/30 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-200">
+                            <span className="rounded-md bg-sky-500/25 border border-sky-400/30 px-2 py-0.5 text-[10px] font-bold text-sky-200">
                               {item.badge}
                             </span>
                           )}
-                          <span className="text-[11px] text-slate-400 uppercase tracking-wider">
+                          <span className="text-[11px] text-slate-400">
                             {item.category}
                           </span>
                         </div>
@@ -520,7 +520,7 @@ export default function AiShopAssistant({
                     {/* Quantity & Line Total Controls */}
                     <div className="flex flex-wrap sm:flex-nowrap items-center justify-between lg:justify-end gap-4 pt-3 lg:pt-0 border-t border-white/10 lg:border-t-0">
                       <div>
-                        <span className="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">
+                        <span className="block text-[10px] text-slate-400 mb-1">
                           Quantità (min. {item.minQuantity} pz)
                         </span>
                         <FreeQuantityInput
@@ -583,7 +583,7 @@ export default function AiShopAssistant({
             {/* Optional Complementary / Alternative Items */}
             {alternatives.length > 0 && (
               <div className="space-y-2">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                <p className="text-xs font-semibold text-slate-400">
                   Puoi aggiungere o valutare anche:
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
@@ -617,7 +617,7 @@ export default function AiShopAssistant({
             <div className="rounded-2xl bg-gradient-to-r from-sky-500/20 via-sky-500/10 to-emerald-500/15 border border-sky-400/30 p-4 md:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
                 <div className="flex items-baseline gap-2.5">
-                  <span className="text-xs uppercase tracking-wider text-slate-300 font-semibold">
+                  <span className="text-xs text-slate-300 font-semibold">
                     Totale Carrello ({totalPieces} {totalPieces === 1 ? "pezzo" : "pezzi"}):
                   </span>
                   <span className="text-2xl md:text-3xl font-extrabold text-white tabular-nums">
