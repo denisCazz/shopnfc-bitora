@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { products, categories, chips } from "@/db/schema";
 import { SITE } from "@/lib/site";
+import { USE_CASES } from "@/lib/use-cases";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = SITE.url.replace(/\/$/, "");
@@ -13,6 +14,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: siteUrl, lastModified: now, changeFrequency: "daily", priority: 1 },
     { url: `${siteUrl}/tag-nfc`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${siteUrl}/tag-nfc-personalizzati`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    ...USE_CASES.map((u) => ({
+      url: `${siteUrl}/soluzioni/${u.slug}`,
+      lastModified: now,
+      changeFrequency: "weekly" as const,
+      priority: 0.9,
+    })),
     { url: `${siteUrl}/assistente`, lastModified: now, changeFrequency: "monthly", priority: 0.9 },
     { url: `${siteUrl}/preventivo`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${siteUrl}/assistenza`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },

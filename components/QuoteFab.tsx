@@ -6,7 +6,8 @@ import { MessageCircle, Sparkles } from "lucide-react";
 import { useLocale } from "@/lib/locale-context";
 import { whatsappUrl } from "@/lib/whatsapp";
 
-const HIDDEN_PREFIXES = ["/admin", "/checkout", "/login", "/register", "/ordine"];
+// Sulla scheda prodotto coprirebbe «Acquista subito»: WhatsApp e assistente sono già nel box.
+const HIDDEN_PREFIXES = ["/products", "/admin", "/checkout", "/login", "/register", "/ordine"];
 
 export default function QuoteFab() {
   const pathname = usePathname() || "/";

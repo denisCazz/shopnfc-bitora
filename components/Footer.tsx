@@ -7,6 +7,7 @@ import ThemeToggle from "@/components/ThemeToggle";
 import { SITE } from "@/lib/site";
 import BrandLogo from "@/components/BrandLogo";
 import { whatsappUrl } from "@/lib/whatsapp";
+import { USE_CASES } from "@/lib/use-cases";
 
 const infoLinkKeys = [
   { key: "footer.info_how_to_buy", href: "/come-acquistare" },
@@ -28,6 +29,7 @@ const catalogLinks = [
   { href: "/categories/soluzioni-nfc", label: "Soluzioni NFC" },
   { href: "/tag-nfc", label: "Tag NFC per aziende" },
   { href: "/tag-nfc-personalizzati", label: "Tag NFC personalizzati" },
+  ...USE_CASES.map((u) => ({ href: `/soluzioni/${u.slug}`, label: u.label })),
   { href: "/assistente", label: "Assistente AI Carrello" },
   { href: "/tracking", label: "Traccia il tuo ordine" },
   { href: "/assistenza", label: "Assistenza" },

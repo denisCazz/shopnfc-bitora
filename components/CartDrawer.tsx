@@ -95,12 +95,12 @@ export default function CartDrawer() {
                 <Truck className={`h-4 w-4 shrink-0 ${missingForFreeShipping === 0 ? "text-emerald-600" : "text-accent"}`} />
                 {missingForFreeShipping === 0 ? (
                   <span className="font-semibold text-emerald-700 dark:text-emerald-300">
-                    Hai la spedizione gratuita in Italia!
+                    Spedizione gratuita in Italia (escluse isole e Calabria)
                   </span>
                 ) : (
                   <span>
                     Ti mancano <strong>{formatCatalogPrice(missingForFreeShipping)}</strong> per la{" "}
-                    <strong>spedizione gratuita</strong> in Italia
+                    <strong>spedizione gratuita</strong> in Italia (escluse isole e Calabria)
                   </span>
                 )}
               </p>

@@ -12,6 +12,8 @@ import { productNeedsBoardProgrammingOption } from "@/lib/product-board-options"
 import { productNeedsPrintOption } from "@/lib/print-options";
 import { minQuantityForProduct } from "@/lib/min-quantity";
 import PriceDisplay from "@/components/PriceDisplay";
+import { useCatalogDisplayPrice } from "@/lib/use-catalog-display-price";
+import { minOrderTotal } from "@/lib/volume-pricing";
 
 export default function ProductCard({
   product,
@@ -24,6 +26,7 @@ export default function ProductCard({
   const { addItem, openCart } = useCart();
   const { t, locale } = useLocale();
   const { dealerDiscount } = useUser();
+  const { formatCatalogPrice } = useCatalogDisplayPrice();
   const [showBoardModal, setShowBoardModal] = useState(false);
   const [boardVariant, setBoardVariant] = useState<"programmed" | "virgin">("programmed");
   const [boardStoveText, setBoardStoveText] = useState("");
@@ -177,7 +180,11 @@ export default function ProductCard({
               className={`text-lg font-bold tabular-nums ${dealerDiscount ? "" : "text-foreground"}`}
             />
             <p className="text-[11px] text-muted">
-              {t("card.min_qty").replace("{n}", String(minQuantity))}
+              {minQuantity > 1
+                ? `${t("card.min_qty").replace("{n}", String(minQuantity))} · ${formatCatalogPrice(
+                    dealerDiscount ? discountedPrice * minQuantity : minOrderTotal(product.price, minQuantity)
+                  )}`
+                : t("card.single")}
             </p>
           </div>
         </div>

@@ -118,6 +118,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Carrello vuoto" }, { status: 400 });
     }
 
+    // Quantità solo intere e positive: una riga negativa abbasserebbe il totale.
+    if (items.some((i) => !Number.isSafeInteger(i.quantity) || i.quantity < 1)) {
+      return NextResponse.json({ error: "Quantità non valida nel carrello" }, { status: 400 });
+    }
+
     if (acceptedTerms !== true) {
       return NextResponse.json(
         { error: "Devi accettare le Condizioni di vendita e la Politica resi e recesso." },

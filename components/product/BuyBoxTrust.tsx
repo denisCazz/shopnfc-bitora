@@ -3,10 +3,16 @@ import { SITE } from "@/lib/site";
 import { whatsappUrl } from "@/lib/whatsapp";
 
 /** Rassicurazioni sotto il pulsante d'acquisto: solo fatti veri dello shop. */
-export default function BuyBoxTrust({ warrantyText }: { warrantyText: string }) {
+export default function BuyBoxTrust({
+  warrantyText,
+  programmable = true,
+}: {
+  warrantyText: string;
+  programmable?: boolean;
+}) {
   const items = [
     { icon: Lock, text: "Pagamento sicuro con Stripe, Apple Pay, Google Pay o bonifico" },
-    { icon: Cpu, text: "Programmazione dei chip inclusa nel prezzo" },
+    ...(programmable ? [{ icon: Cpu, text: "Programmazione dei chip inclusa nel prezzo" }] : []),
     { icon: FileText, text: "Fattura con P.IVA per aziende e professionisti" },
     { icon: ShieldCheck, text: warrantyText },
   ];
