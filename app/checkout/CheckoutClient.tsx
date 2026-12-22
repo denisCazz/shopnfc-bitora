@@ -36,6 +36,13 @@ import { parsePrintOption } from "@/lib/print-options";
 import { isBelowMinQuantity } from "@/lib/min-quantity";
 import FreeQuantityInput from "@/components/FreeQuantityInput";
 import { computeDiscountAmount } from "@/lib/discount";
+import {
+  FREE_SHIPPING_THRESHOLD,
+  FREE_SHIPPING_ZONES,
+  qualifiesForFreeShipping,
+} from "@/lib/volume-pricing";
+import type { ShippingZone } from "@/lib/shipping";
+import { SITE } from "@/lib/site";
 import { savePendingPurchase, trackEvent } from "@/lib/analytics";
 import type { DiscountType } from "@/lib/types";
 
@@ -138,7 +145,7 @@ interface Profile {
 }
 
 interface ShippingCalc {
-  zone: string;
+  zone: ShippingZone;
   totalWeight: number;
   shippingCost: number;
   codSurcharge: number;
@@ -316,14 +323,29 @@ export default function CheckoutClient() {
   const originalTotal = Math.round((originalProductTotal + printTotal) * 100) / 100;
   const dealerSaving = originalProductTotal - productTotal;
 
-  const shippingCost = shippingCalc?.shippingCost ?? 0;
+  const productsNetIt = grossToNetItalianVat(totalPrice);
+  const productsChargeSubtotal = italianVatIncluded ? totalPrice : productsNetIt;
+  const couponAmount = appliedDiscount
+    ? computeDiscountAmount(productsChargeSubtotal, appliedDiscount.type, appliedDiscount.value)
+    : 0;
+  // Spedizione gratuita sopra soglia: stessa regola di /api/checkout (lib/volume-pricing).
+  const freeShipping = shippingCalc
+    ? qualifiesForFreeShipping(
+        Math.round((productsChargeSubtotal - couponAmount) * 100) / 100,
+        shippingCalc.zone
+      )
+    : false;
+  const missingForFreeShipping =
+    shippingCalc && !freeShipping && FREE_SHIPPING_ZONES.includes(shippingCalc.zone)
+      ? Math.round((FREE_SHIPPING_THRESHOLD - (productsChargeSubtotal - couponAmount)) * 100) / 100
+      : 0;
+  const shippingCost = freeShipping ? 0 : shippingCalc?.shippingCost ?? 0;
   const fragileShippingCost = shippingCalc?.fragileShippingCost ?? 0;
-  const effectiveShippingCost = fragileShippingCost > 0 ? fragileShippingCost : shippingCost;
+  // Il server somma tariffa base e sovrapprezzo fragile: qui va mostrato lo stesso totale.
+  const effectiveShippingCost = Math.round((shippingCost + fragileShippingCost) * 100) / 100;
   const shippingIncludesIva =
     shippingCalc?.includesIva ?? selectedCountry === "Italia";
   const baseTotal = totalPrice + effectiveShippingCost;
-  const productsNetIt = grossToNetItalianVat(totalPrice);
-  const productsChargeSubtotal = italianVatIncluded ? totalPrice : productsNetIt;
 
   const beginCheckoutTracked = useRef(false);
   useEffect(() => {
@@ -340,9 +362,6 @@ export default function CheckoutClient() {
       })),
     });
   }, [cartLoaded, items, totalPrice]);
-  const couponAmount = appliedDiscount
-    ? computeDiscountAmount(productsChargeSubtotal, appliedDiscount.type, appliedDiscount.value)
-    : 0;
   const grandTotal = italianVatIncluded
     ? Math.round((baseTotal - couponAmount) * 100) / 100
     : Math.round((productsNetIt - couponAmount + effectiveShippingCost) * 100) / 100;
@@ -496,7 +515,7 @@ export default function CheckoutClient() {
         <p className="text-sm text-muted mb-6">{t("cart.empty.cta")}</p>
         <Link
           href="/"
-          className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-sky-600 text-white text-sm font-semibold hover:shadow-lg hover:shadow-sky-500/25 transition-all"
+          className="px-6 py-2.5 rounded-xl bg-sky-500 text-white text-sm font-semibold hover:bg-sky-600 transition-all"
         >
           {t("checkout.empty.cta")}
         </Link>
@@ -550,6 +569,7 @@ export default function CheckoutClient() {
           vatNumber: form.get("vat_number") as string,
           sdiCode: form.get("sdi_code") as string,
           pec: form.get("pec") as string,
+          fiscalCode: form.get("fiscal_code") as string,
         }
       : undefined;
 
@@ -1160,7 +1180,7 @@ export default function CheckoutClient() {
                       <p className="font-semibold text-foreground text-sm">
                         Carta di Credito / Debito, Apple Pay, Google Pay
                       </p>
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300">
                         Immediato
                       </span>
                     </div>
@@ -1203,7 +1223,7 @@ export default function CheckoutClient() {
                       <p className="font-semibold text-foreground text-sm">
                         Bonifico Bancario Anticipato
                       </p>
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-stone-200 dark:bg-stone-800 text-foreground/80">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-stone-200 dark:bg-stone-800 text-foreground/80">
                         B2B / Aziende
                       </span>
                     </div>
@@ -1213,11 +1233,11 @@ export default function CheckoutClient() {
                     {paymentMethod === "bank_transfer" && (
                       <div className="mt-2.5 p-3 rounded-lg bg-amber-50/90 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 text-xs text-amber-950 dark:text-amber-100 space-y-0.5">
                         <p>
-                          <strong>Intestatario:</strong> Bitora di Denis Cazzulo
+                          <strong>Intestatario:</strong> {SITE.bankHolder}
                         </p>
                         <p>
                           <strong>IBAN:</strong>{" "}
-                          <span className="font-mono font-semibold">IT76S0708461620000000920491</span>
+                          <span className="font-mono font-semibold">{SITE.iban}</span>
                         </p>
                         <p className="text-[11px] opacity-85 pt-0.5">
                           Dopo la conferma potrai caricare la contabile direttamente online.
@@ -1286,7 +1306,7 @@ export default function CheckoutClient() {
               (hasPrint && !graphicDisclaimer) ||
               belowMinItems.length > 0
             }
-            className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-sky-400 to-sky-600 text-white font-bold text-base hover:shadow-lg hover:shadow-sky-500/25 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+            className="w-full py-3.5 px-6 rounded-xl bg-sky-500 text-white font-bold text-base hover:bg-sky-600 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0"
           >
             {paying ? (
               <>
@@ -1489,9 +1509,9 @@ export default function CheckoutClient() {
                   </span>
                 </div>
               )}
-              {fragileShippingCost > 0 ? (
+              {fragileShippingCost > 0 && (
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted">Spedizioni per collo fragile (DHL)</span>
+                  <span className="text-muted">Supplemento collo fragile (DHL)</span>
                   {shippingLoading ? (
                     <Loader2 className="w-4 h-4 animate-spin text-muted" />
                   ) : (
@@ -1500,21 +1520,31 @@ export default function CheckoutClient() {
                     </span>
                   )}
                 </div>
-              ) : (
+              )}
                 <div className="flex justify-between text-sm">
                   <span className="text-muted">{t("checkout.shipping")}</span>
                   {shippingLoading ? (
                     <Loader2 className="w-4 h-4 animate-spin text-muted" />
                   ) : shippingCalc ? (
-                    <span className="font-medium text-foreground">
-                      {formatPrice(shippingCost)}
-                    </span>
+                    freeShipping ? (
+                      <span className="font-semibold text-emerald-600 dark:text-emerald-400">Gratis</span>
+                    ) : (
+                      <span className="font-medium text-foreground">
+                        {formatPrice(shippingCost)}
+                      </span>
+                    )
                   ) : (
                     <span className="text-muted text-xs">
                       {t("checkout.calculated")}
                     </span>
                   )}
                 </div>
+              {/* Solo quando la soglia è a portata: a 80 € di distanza sarebbe rumore. */}
+              {missingForFreeShipping > 0 && missingForFreeShipping <= 40 && (
+                <p className="rounded-lg bg-sky-50 px-3 py-2 text-xs text-foreground dark:bg-sky-950/30">
+                  Ti mancano <strong>{formatPrice(missingForFreeShipping)}</strong> per la{" "}
+                  <strong>spedizione gratuita</strong>: aumenta i pezzi qui sopra.
+                </p>
               )}
               <p className="text-xs text-muted pt-1">{t("checkout.delivery_note")}</p>
               {italianVatIncluded ? (

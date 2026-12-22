@@ -1,95 +1,162 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { ArrowRight, Phone, Sparkles } from "lucide-react";
+import { Check, Star, User, Wrench } from "lucide-react";
+import type { Product } from "@/data/products";
+import { TAP_LABELS, TAP_USES, type TapUse } from "@/components/home/tap-uses";
+import { useCatalogDisplayPrice } from "@/lib/use-catalog-display-price";
 import { useLocale } from "@/lib/locale-context";
+import { useUser } from "@/lib/user-context";
+import { minQuantityForProduct } from "@/lib/min-quantity";
+import type { Locale } from "@/lib/i18n";
 import { SITE } from "@/lib/site";
 
-const tiles = [
-  { src: "/products/tessere-nfc-pvc-ntag213.png", key: "hero.cat_cards", href: "/categories/tessere-nfc" },
-  { src: "/products/tag-nfc-ntag213-22mm-bianchi.png", key: "hero.cat_sticker", href: "/categories/sticker-nfc" },
-  { src: "/products/braccialetti-nfc-silicone-ntag213.png", key: "hero.cat_bands", href: "/categories/braccialetti-nfc" },
-  { src: "/products/portachiavi-nfc-ntag213.png", key: "hero2.cat_keyfobs", href: "/categories/gadget-nfc" },
-];
+function PhoneScreen({ use, locale }: { use: TapUse; locale: Locale }) {
+  const { kind, heading, detail, action } = use.screen;
+  return (
+    <div className="tap-screen flex h-full flex-col items-center justify-center px-4 pb-4 pt-9 text-center text-ink">
+      {kind === "stars" ? (
+        <span className="flex gap-0.5">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <Star key={i} className="h-6 w-6 fill-signal text-ink" strokeWidth={1.5} />
+          ))}
+        </span>
+      ) : (
+        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-signal">
+          {kind === "contact" && <User className="h-7 w-7" />}
+          {kind === "done" && <Check className="h-8 w-8" strokeWidth={3} />}
+          {kind === "asset" && <Wrench className="h-7 w-7" />}
+          {kind === "brand" && <span className="font-display text-sm font-extrabold">Logo</span>}
+        </span>
+      )}
+      <p className="mt-5 font-display text-xl font-extrabold lg:text-2xl leading-tight">{heading[locale]}</p>
+      <p className="mt-1.5 text-sm text-ink/75">{detail[locale]}</p>
+      <span className="mt-7 w-full rounded-full bg-sky-500 px-2 py-3 text-xs lg:text-sm font-bold text-white">{action[locale]}</span>
+    </div>
+  );
+}
 
-export default function Hero() {
-  const { t } = useLocale();
+export default function Hero({ products }: { products: Product[] }) {
+  const { t, locale } = useLocale();
+  const { formatCatalogPrice } = useCatalogDisplayPrice();
+  const { dealerDiscount } = useUser();
+  const [active, setActive] = useState(0);
+
+  const bySlug = new Map(products.map((p) => [p.slug, p]));
+  const uses = TAP_USES.flatMap((use) => {
+    const product = bySlug.get(use.slug);
+    return product ? [{ use, product }] : [];
+  });
+  const current = uses[active] ?? uses[0];
+  const labels = TAP_LABELS[locale];
 
   return (
-    <section className="relative overflow-hidden bg-slate-950 text-white">
-      <div className="pointer-events-none absolute -right-40 -top-48 h-[520px] w-[520px] rounded-full bg-sky-500/20 blur-[130px]" />
-
-      <div className="relative mx-auto grid max-w-[1200px] items-center gap-10 px-5 py-9 md:px-8 md:py-11 lg:grid-cols-[1.1fr_0.9fr]">
-        <motion.div
-          initial={{ y: 8 }}
-          animate={{ y: 0 }}
-          transition={{ duration: 0.45 }}
-        >
-          <p className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-sky-300">
-            {t("hero2.eyebrow")}
-          </p>
-          <h1 className="text-[clamp(1.9rem,4vw,3.1rem)] font-bold leading-[1.02] tracking-[-0.04em]">
+    <section className="bg-signal text-ink">
+      <div className="mx-auto grid max-w-[1200px] gap-x-10 px-5 pt-9 md:px-8 md:pt-12 lg:grid-cols-[1.05fr_0.95fr]">
+        <div className="self-center lg:pb-10">
+          <h1 className="max-w-[15ch] text-[clamp(2.35rem,5.2vw,4.1rem)] font-extrabold leading-[0.98] tracking-[-0.025em]">
             {t("hero2.title")}
           </h1>
-          <p className="mt-4 max-w-[560px] text-base leading-relaxed text-slate-300 md:text-lg">
-            {t("hero2.subtitle")}
-          </p>
-
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-            <Link
-              href="/assistente"
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-sky-500 px-7 py-3.5 font-bold text-white transition hover:-translate-y-0.5 hover:bg-sky-400 hover:shadow-[0_12px_35px_rgba(14,165,233,0.3)]"
-            >
-              <Sparkles className="h-4 w-4" />
-              {t("hero.cta_preview")}
-            </Link>
+          <p className="mt-5 max-w-[46ch] text-base leading-relaxed md:text-lg">{t("hero2.subtitle")}</p>
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
             <a
               href="#prodotti"
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/5 px-7 py-3.5 font-semibold text-white transition hover:border-white/35 hover:bg-white/10"
+              data-umami-event="hero_shop"
+              className="inline-flex items-center justify-center rounded-full bg-sky-500 px-7 py-3.5 font-bold text-white transition-colors hover:bg-sky-600"
             >
               {t("hero2.cta_shop")}
-              <ArrowRight className="h-4 w-4" />
             </a>
+            <Link
+              href="/assistente"
+              data-umami-event="hero_assistant"
+              className="font-semibold underline decoration-2 underline-offset-4 hover:decoration-4"
+            >
+              {t("hero.cta_preview")}
+            </Link>
           </div>
-
-          <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-400">
-            <span>{t("hero2.proof")}</span>
-            <a href={`tel:${SITE.phoneTel}`} className="inline-flex items-center gap-1.5 text-slate-300 hover:text-white">
-              <Phone className="h-3.5 w-3.5" />
+          <p className="mt-5 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+            <span>{t("hero2.proof").replace(/\s*·\s*$/, "")}</span>
+            <a href={`tel:${SITE.phoneTel}`} className="whitespace-nowrap font-semibold hover:underline">
               {SITE.phone}
             </a>
           </p>
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial={{ x: 12 }}
-          animate={{ x: 0 }}
-          transition={{ duration: 0.55, delay: 0.1 }}
-          className="hidden w-full grid-cols-2 gap-3 lg:grid lg:max-w-[480px] lg:justify-self-end"
-        >
-          {tiles.map((tile) => (
-            <Link
-              key={tile.key}
-              href={tile.href}
-              className="group relative aspect-[4/3] overflow-hidden rounded-2xl bg-white"
-            >
-              <Image
-                src={tile.src}
-                alt={t(tile.key)}
-                fill
-                sizes="260px"
-                priority
-                className="object-contain p-4 transition-transform duration-500 group-hover:scale-105"
-              />
-              <span className="absolute bottom-2.5 left-2.5 rounded-full bg-slate-950/85 px-3 py-1 text-xs font-semibold text-white">
-                {t(tile.key)}
+        {current && (
+          <div key={current.use.id} aria-hidden className="relative mx-auto mt-8 h-[300px] w-full max-w-[500px] overflow-hidden sm:h-[380px] lg:mt-0 lg:h-[440px]">
+            {/* Il tag: disco bianco con le spire dell'antenna */}
+            <div className="absolute left-0 top-1/2 aspect-square w-[62%] -translate-y-1/2">
+              <span className="tap-ring absolute inset-0 rounded-full border-2 border-ink/70" />
+              <span className="tap-ring absolute inset-[4%] rounded-full border-2 border-ink/50 [animation-delay:70ms]" />
+              <span className="tap-ring absolute inset-[8%] rounded-full border-2 border-ink/30 [animation-delay:140ms]" />
+              <span className="absolute inset-[12%] overflow-hidden rounded-full bg-white">
+                {current.product.image && (
+                  <Image src={current.product.image} alt="" fill priority sizes="300px" className="object-cover" />
+                )}
               </span>
-            </Link>
-          ))}
-        </motion.div>
+            </div>
+            <div className="tap-phone absolute bottom-0 right-[3%] top-[7%] w-[176px] rounded-t-[32px] bg-ink px-[7px] pt-[7px] sm:w-[200px] lg:w-[220px]">
+              <div className="relative h-full overflow-hidden rounded-t-[26px] bg-white">
+                <span className="absolute left-1/2 top-3 h-4 w-14 -translate-x-1/2 rounded-full bg-ink" />
+                <PhoneScreen use={current.use} locale={locale} />
+              </div>
+            </div>
+          </div>
+        )}
       </div>
+
+      {current && (
+        <div className="bg-ink text-white">
+          <div className="mx-auto max-w-[1200px] px-5 py-5 md:px-8 md:py-6">
+            <h2 id="tap-question" className="text-lg font-bold">{labels.question}</h2>
+            <div role="group" aria-labelledby="tap-question" className="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 py-1 scrollbar-none md:mx-0 md:flex-wrap md:px-0">
+              {uses.map(({ use }, i) => (
+                <button
+                  key={use.id}
+                  type="button"
+                  aria-pressed={use.id === current.use.id}
+                  onClick={() => setActive(i)}
+                  data-umami-event="shop_by_use"
+                  data-umami-event-use={use.id}
+                  className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-semibold transition-colors ${
+                    use.id === current.use.id ? "bg-signal text-ink" : "bg-white/10 text-white hover:bg-white/20"
+                  }`}
+                >
+                  {use.title[locale]}
+                </button>
+              ))}
+            </div>
+            <div className="mt-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-between" aria-live="polite">
+              <div className="min-h-[4.5rem] md:min-h-0">
+                <p className="max-w-[62ch] leading-relaxed">{current.use.text[locale]}</p>
+                <p className="mt-1 text-sm text-slate-300">{labels.example}</p>
+              </div>
+              <div className="flex shrink-0 flex-wrap items-center gap-x-5 gap-y-3">
+                <p className="tabular-nums">
+                  {minQuantityForProduct(current.product.minQuantity, current.product) > 1 && <span className="text-sm">{labels.from} </span>}
+                  <strong className="font-display text-2xl">
+                    {formatCatalogPrice(dealerDiscount ? current.product.price * (1 - dealerDiscount / 100) : current.product.price)}
+                  </strong>
+                  {minQuantityForProduct(current.product.minQuantity, current.product) > 1 && <span className="text-sm"> {labels.piece}</span>}
+                </p>
+                <Link
+                  href={`/products/${current.product.slug}`}
+                  data-umami-event="shop_by_use_product"
+                  data-umami-event-use={current.use.id}
+                  className="rounded-full bg-white px-5 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-signal"
+                >
+                  {labels.see}
+                </Link>
+                <Link href={current.use.guide} className="text-sm font-semibold underline underline-offset-4">
+                  {labels.how}
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

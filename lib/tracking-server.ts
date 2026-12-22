@@ -341,7 +341,7 @@ export async function lookupUnifiedTracking(
       id: `ord-${orderRow.id}-created`,
       status: "order_received",
       title: "Ordine ricevuto",
-      description: `Ordine #${formatOrderNumber(orderRow.id)} registrato su Shop NFC Bitora.`,
+      description: `Ordine #${formatOrderNumber(orderRow.id)} registrato su NFC Facile.`,
       timestamp: orderRow.createdAt.toISOString(),
     },
   ];

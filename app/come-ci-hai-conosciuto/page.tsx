@@ -7,7 +7,7 @@ import ReferralClient from "./ReferralClient";
 export const metadata = {
   ...buildPageMetadata({
     title: "Come ci hai conosciuto?",
-    description: "Dicci in un clic come hai conosciuto Shop NFC Bitora.",
+    description: "Dicci in un clic come hai conosciuto NFC Facile.",
     path: "/come-ci-hai-conosciuto",
   }),
   robots: { index: false, follow: false },

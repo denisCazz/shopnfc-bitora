@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import {
   LayoutDashboard,
@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { logout } from "@/app/(auth)/actions";
 import type { AuthUser } from "@/lib/auth";
+import { excludeThisBrowserFromUmami } from "@/components/UmamiAnalytics";
 
 const navItems = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
@@ -50,6 +51,9 @@ export default function AdminShell({
   user: AuthUser;
   children: React.ReactNode;
 }) {
+  useEffect(() => {
+    excludeThisBrowserFromUmami();
+  }, []);
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -83,9 +87,9 @@ export default function AdminShell({
           {/* Logo */}
           <div className="h-16 flex items-center justify-between px-5 border-b border-border">
             <Link href="/admin" className="flex items-center gap-2.5">
-              <Image src="/bitora.png" alt="Bitora" width={32} height={32} className="w-8 h-8 rounded-full" />
+              <Image src="/nfc-facile-icon.svg" alt="NFC Facile" width={32} height={32} className="w-8 h-8 rounded-lg" />
               <span className="text-base font-bold tracking-tight">
-                Shop NFC <span className="text-accent">Bitora</span>
+                NFC <span className="text-accent">Facile</span>
               </span>
             </Link>
             <button

@@ -5,7 +5,7 @@ import { Save } from "lucide-react";
 import ImageUploader from "@/components/admin/ImageUploader";
 import ChipsMultiSelect from "@/components/admin/ChipsMultiSelect";
 import { DEFAULT_MARKUP, retailFromCatalog } from "@/lib/pricing";
-import { isKitProduct } from "@/lib/min-quantity";
+import { isKitProduct, isReaderProduct } from "@/lib/min-quantity";
 
 interface Category {
   id: number;
@@ -176,7 +176,9 @@ export default function ProductForm({
 }) {
   const [state, formAction, isPending] = useActionState(action, null);
   const p = product || emptyProduct;
-  const kit = isKitProduct({ sku: p.sku, nameIt: p.name_it, nameEn: p.name_en });
+  const kit =
+    isKitProduct({ sku: p.sku, nameIt: p.name_it, nameEn: p.name_en }) ||
+    isReaderProduct({ sku: p.sku });
   const [catalogInput, setCatalogInput] = useState(
     String(p.catalog_price ?? p.price ?? 0)
   );

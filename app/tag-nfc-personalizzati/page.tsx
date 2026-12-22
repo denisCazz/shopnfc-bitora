@@ -7,6 +7,8 @@ import { whatsappUrl } from "@/lib/whatsapp";
 import { buildPageMetadata, breadcrumbJsonLd, faqPageJsonLd } from "@/lib/seo";
 import { TAG_NFC_PERSONALIZZATI_LANDING } from "@/lib/seo-content";
 import JsonLd from "@/components/JsonLd";
+import ProductRow from "@/components/ProductRow";
+import { getCardProductsBySlug } from "@/lib/card-product";
 
 export const metadata = buildPageMetadata({
   title: TAG_NFC_PERSONALIZZATI_LANDING.title,
@@ -15,7 +17,15 @@ export const metadata = buildPageMetadata({
 });
 
 export default async function TagNfcPersonalizzatiPage() {
-  const user = await getUser();
+  const [user, products] = await Promise.all([
+    getUser(),
+    getCardProductsBySlug([
+      "tessere-nfc-pvc-ntag213",
+      "tessere-nfc-bambu-ntag213",
+      "tessere-nfc-pvc-bio",
+      "tessere-nfc-pvc-ntag216",
+    ]),
+  ]);
   const landing = TAG_NFC_PERSONALIZZATI_LANDING;
 
   return (
@@ -31,7 +41,7 @@ export default async function TagNfcPersonalizzatiPage() {
         ]}
       />
       <LandingHeader user={user} />
-      <main className="flex-1 max-w-4xl mx-auto w-full px-4 py-12">
+      <main className="flex-1 max-w-5xl mx-auto w-full px-4 py-12">
         <nav className="text-xs text-muted mb-6 lowercase">
           <Link href="/" className="hover:text-accent">home</Link>
           <span className="mx-1.5">/</span>
@@ -48,6 +58,12 @@ export default async function TagNfcPersonalizzatiPage() {
         >
           Configura e acquista subito con l&apos;AI →
         </Link>
+
+        <ProductRow
+          title="Tessere da stampare col tuo logo"
+          subtitle="Scegli la stampa nella scheda prodotto e vedi subito il prezzo. Per sticker, braccialetti e gadget col logo chiedi un preventivo."
+          products={products}
+        />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-12">
           {landing.services.map((service) => (
@@ -80,7 +96,7 @@ export default async function TagNfcPersonalizzatiPage() {
           <div className="flex flex-col sm:flex-row gap-3 mb-6">
             <Link
               href="/assistente"
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-sky-500 px-6 py-3.5 font-bold text-white hover:bg-sky-400"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-sky-500 px-6 py-3.5 font-bold text-white hover:bg-sky-600"
             >
               Pre-compila il carrello con l&apos;AI →
             </Link>

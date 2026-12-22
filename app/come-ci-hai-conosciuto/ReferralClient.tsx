@@ -101,7 +101,7 @@ export default function ReferralClient({ quoteRef }: { quoteRef: string }) {
         type="button"
         disabled={!source || state === "sending"}
         onClick={submit}
-        className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-accent text-white font-semibold text-sm hover:bg-accent-hover transition disabled:opacity-50"
+        className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-accent text-accent-foreground font-semibold text-sm hover:bg-accent-hover transition disabled:opacity-50"
       >
         {state === "sending" && <Loader2 className="w-4 h-4 animate-spin" />}
         Invia
