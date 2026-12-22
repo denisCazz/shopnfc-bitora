@@ -36,7 +36,11 @@ import { parsePrintOption } from "@/lib/print-options";
 import { isBelowMinQuantity } from "@/lib/min-quantity";
 import FreeQuantityInput from "@/components/FreeQuantityInput";
 import { computeDiscountAmount } from "@/lib/discount";
-import { qualifiesForFreeShipping } from "@/lib/volume-pricing";
+import {
+  FREE_SHIPPING_THRESHOLD,
+  FREE_SHIPPING_ZONES,
+  qualifiesForFreeShipping,
+} from "@/lib/volume-pricing";
 import type { ShippingZone } from "@/lib/shipping";
 import { savePendingPurchase, trackEvent } from "@/lib/analytics";
 import type { DiscountType } from "@/lib/types";
@@ -330,9 +334,14 @@ export default function CheckoutClient() {
         shippingCalc.zone
       )
     : false;
+  const missingForFreeShipping =
+    shippingCalc && !freeShipping && FREE_SHIPPING_ZONES.includes(shippingCalc.zone)
+      ? Math.round((FREE_SHIPPING_THRESHOLD - (productsChargeSubtotal - couponAmount)) * 100) / 100
+      : 0;
   const shippingCost = freeShipping ? 0 : shippingCalc?.shippingCost ?? 0;
   const fragileShippingCost = shippingCalc?.fragileShippingCost ?? 0;
-  const effectiveShippingCost = fragileShippingCost > 0 ? fragileShippingCost : shippingCost;
+  // Il server somma tariffa base e sovrapprezzo fragile: qui va mostrato lo stesso totale.
+  const effectiveShippingCost = Math.round((shippingCost + fragileShippingCost) * 100) / 100;
   const shippingIncludesIva =
     shippingCalc?.includesIva ?? selectedCountry === "Italia";
   const baseTotal = totalPrice + effectiveShippingCost;
@@ -559,6 +568,7 @@ export default function CheckoutClient() {
           vatNumber: form.get("vat_number") as string,
           sdiCode: form.get("sdi_code") as string,
           pec: form.get("pec") as string,
+          fiscalCode: form.get("fiscal_code") as string,
         }
       : undefined;
 
@@ -1498,9 +1508,9 @@ export default function CheckoutClient() {
                   </span>
                 </div>
               )}
-              {fragileShippingCost > 0 ? (
+              {fragileShippingCost > 0 && (
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted">Spedizioni per collo fragile (DHL)</span>
+                  <span className="text-muted">Supplemento collo fragile (DHL)</span>
                   {shippingLoading ? (
                     <Loader2 className="w-4 h-4 animate-spin text-muted" />
                   ) : (
@@ -1509,7 +1519,7 @@ export default function CheckoutClient() {
                     </span>
                   )}
                 </div>
-              ) : (
+              )}
                 <div className="flex justify-between text-sm">
                   <span className="text-muted">{t("checkout.shipping")}</span>
                   {shippingLoading ? (
@@ -1528,6 +1538,12 @@ export default function CheckoutClient() {
                     </span>
                   )}
                 </div>
+              {/* Solo quando la soglia è a portata: a 80 € di distanza sarebbe rumore. */}
+              {missingForFreeShipping > 0 && missingForFreeShipping <= 40 && (
+                <p className="rounded-lg bg-sky-50 px-3 py-2 text-xs text-foreground dark:bg-sky-950/30">
+                  Ti mancano <strong>{formatPrice(missingForFreeShipping)}</strong> per la{" "}
+                  <strong>spedizione gratuita</strong>: aumenta i pezzi qui sopra.
+                </p>
               )}
               <p className="text-xs text-muted pt-1">{t("checkout.delivery_note")}</p>
               {italianVatIncluded ? (

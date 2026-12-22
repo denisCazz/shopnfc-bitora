@@ -38,20 +38,22 @@ export default function Hero() {
           </p>
 
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-            <Link
-              href="/assistente"
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-sky-500 px-7 py-3.5 font-bold text-white transition hover:-translate-y-0.5 hover:bg-sky-400 hover:shadow-[0_12px_35px_rgba(14,165,233,0.3)]"
-            >
-              <Sparkles className="h-4 w-4" />
-              {t("hero.cta_preview")}
-            </Link>
             <a
               href="#prodotti"
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/5 px-7 py-3.5 font-semibold text-white transition hover:border-white/35 hover:bg-white/10"
+              data-umami-event="hero_shop"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-sky-500 px-7 py-3.5 font-bold text-white transition hover:-translate-y-0.5 hover:bg-sky-400 hover:shadow-[0_12px_35px_rgba(14,165,233,0.3)]"
             >
               {t("hero2.cta_shop")}
               <ArrowRight className="h-4 w-4" />
             </a>
+            <Link
+              href="/assistente"
+              data-umami-event="hero_assistant"
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/5 px-7 py-3.5 font-semibold text-white transition hover:border-white/35 hover:bg-white/10"
+            >
+              <Sparkles className="h-4 w-4" />
+              {t("hero.cta_preview")}
+            </Link>
           </div>
 
           <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-400">

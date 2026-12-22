@@ -54,6 +54,15 @@ export function volumeUnitPrice(baseUnit: number, quantity: number, printSurchar
   return roundMoney(goods * (1 - tier.percent / 100) + printSurcharge);
 }
 
+/**
+ * Totale del lotto minimo acquistabile (es. 10 pz): è il prezzo che Google Merchant e i dati
+ * strutturati devono dichiarare quando il pezzo singolo non si può comprare.
+ */
+export function minOrderTotal(unitPrice: number, minQuantity: number): number {
+  const unit = isVolumeEligible(minQuantity, false) ? volumeUnitPrice(unitPrice, minQuantity) : unitPrice;
+  return roundMoney(unit * minQuantity);
+}
+
 export function qualifiesForFreeShipping(productsGross: number, zone: ShippingZone): boolean {
   return FREE_SHIPPING_ZONES.includes(zone) && productsGross >= FREE_SHIPPING_THRESHOLD;
 }

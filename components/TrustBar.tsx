@@ -23,7 +23,7 @@ export default function TrustBar() {
             </span>
             <span className="min-w-0 leading-tight">
               <span className="block text-xs font-semibold text-foreground sm:text-sm">{t(`${key}_title`)}</span>
-              <span className="hidden text-xs text-muted sm:block">{t(`${key}_text`)}</span>
+              <span className={`text-xs text-muted sm:block ${key === "trust.shipping" ? "block" : "hidden"}`}>{t(`${key}_text`)}</span>
             </span>
           </li>
         ))}

@@ -25,6 +25,11 @@ export default function CookieBanner() {
     setVisible(false);
   };
 
+  const reject = () => {
+    localStorage.setItem("cookie_consent", "0");
+    setVisible(false);
+  };
+
   return (
     <AnimatePresence>
       {visible && (
@@ -55,7 +60,7 @@ export default function CookieBanner() {
                 </p>
               </div>
               <button
-                onClick={accept}
+                onClick={reject}
                 className="shrink-0 p-1.5 rounded-lg hover:bg-surface-hover transition-colors hidden sm:block"
                 aria-label={t("sidebar.close")}
               >
@@ -69,12 +74,12 @@ export default function CookieBanner() {
               >
                 {t("cookie.accept")}
               </button>
-              <Link
-                href="/cookie-policy"
-                className="px-5 py-2 rounded-xl border border-border text-sm font-medium text-muted hover:bg-surface-hover hover:text-foreground transition-all duration-200"
+              <button
+                onClick={reject}
+                className="px-5 py-2 rounded-xl border border-border text-sm font-semibold text-foreground hover:bg-surface-hover transition-all duration-200"
               >
-                {t("cookie.settings")}
-              </Link>
+                {t("cookie.reject")}
+              </button>
             </div>
           </div>
         </motion.div>

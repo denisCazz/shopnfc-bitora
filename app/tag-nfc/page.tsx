@@ -5,6 +5,8 @@ import { getUser } from "@/lib/auth";
 import { buildPageMetadata, breadcrumbJsonLd, organizationJsonLd, websiteJsonLd } from "@/lib/seo";
 import { TAG_NFC_LANDING } from "@/lib/seo-content";
 import JsonLd from "@/components/JsonLd";
+import ProductRow from "@/components/ProductRow";
+import { getCardProductsBySlug } from "@/lib/card-product";
 
 export const metadata = buildPageMetadata({
   title: TAG_NFC_LANDING.title,
@@ -13,7 +15,15 @@ export const metadata = buildPageMetadata({
 });
 
 export default async function TagNfcPage() {
-  const user = await getUser();
+  const [user, products] = await Promise.all([
+    getUser(),
+    getCardProductsBySlug([
+      "tag-nfc-ntag213-22mm",
+      "tag-nfc-ntag213-38mm",
+      "tag-nfc-ntag216-25mm",
+      "tag-schermati-ntag213-22mm",
+    ]),
+  ]);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -28,7 +38,7 @@ export default async function TagNfcPage() {
         ]}
       />
       <LandingHeader user={user} />
-      <main className="flex-1 max-w-4xl mx-auto w-full px-4 py-12">
+      <main className="flex-1 max-w-5xl mx-auto w-full px-4 py-12">
         <nav className="text-xs text-muted mb-6 lowercase">
           <Link href="/" className="hover:text-accent">home</Link>
           <span className="mx-1.5">/</span>
@@ -37,6 +47,12 @@ export default async function TagNfcPage() {
 
         <h1 className="text-3xl font-bold text-foreground mb-4">{TAG_NFC_LANDING.title}</h1>
         <p className="text-muted leading-relaxed mb-10">{TAG_NFC_LANDING.intro}</p>
+
+        <ProductRow
+          title="Tag NFC da cui partire"
+          subtitle="Prezzi IVA inclusa, programmazione compresa. Sconti da 50 pezzi."
+          products={products}
+        />
 
         <div className="space-y-6">
           {TAG_NFC_LANDING.sections.map((section) => (

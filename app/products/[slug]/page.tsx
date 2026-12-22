@@ -15,6 +15,7 @@ import PrintOptionsCartSection from "@/components/PrintOptionsCartSection";
 import { productNeedsBoardProgrammingOption } from "@/lib/product-board-options";
 import { productNeedsPrintOption } from "@/lib/print-options";
 import { getPrintConfig } from "@/lib/print-options-server";
+import { getItalyShippingFrom } from "@/lib/shipping";
 import PriceDisplay from "@/components/PriceDisplay";
 import ProductVatLabel from "@/components/ProductVatLabel";
 import TranslatedText from "@/components/TranslatedText";
@@ -65,7 +66,7 @@ export default async function ProductDetailPage({
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const [related, user, categories, compatibleStoves, printConfig] = await Promise.all([
+  const [related, user, categories, compatibleStoves, printConfig, shippingCost] = await Promise.all([
     getRelatedProducts(product.id, product.categoryId, 4),
     getUser(),
     getCategories(),
@@ -75,6 +76,7 @@ export default async function ProductDetailPage({
       .innerJoin(chips, eq(productChips.chipId, chips.id))
       .where(eq(productChips.productId, product.id)),
     getPrintConfig(),
+    getItalyShippingFrom((product.weight ?? 0) * product.minQuantity),
   ]);
 
   const productName = product.name_it || product.name;
@@ -100,7 +102,9 @@ export default async function ProductDetailPage({
             ean13: product.ean13,
             brand: product.brand,
             price: product.price,
-            inStock: product.stockQuantity > 0,
+            minQuantity: product.minQuantity,
+            shippingCost,
+            inStock,
             categoryName: product.category,
           }),
         ]}
@@ -207,7 +211,7 @@ export default async function ProductDetailPage({
                       : "Esaurito"}
                   </p>
 
-                  <DeliveryEstimate inStock={inStock} />
+                  <DeliveryEstimate inStock={inStock} shippingFrom={shippingCost} />
 
                   <div id="acquista" className="scroll-mt-24">
                     <div className="w-full">
@@ -281,6 +285,7 @@ export default async function ProductDetailPage({
                 </div>
 
                 <BuyBoxTrust
+                  programmable={product.categorySlug !== "lettori-nfc"}
                   warrantyText={product.categorySlug === "resistenze-accensione" ? "Garanzia 2 anni (accensione)" : "Garanzia 2 anni"}
                 />
                 {quoteFormat && !productNeedsPrintOption({ categorySlug: product.categorySlug }) && (

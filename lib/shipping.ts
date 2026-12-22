@@ -142,6 +142,11 @@ export function calculateShippingCost(
   return tier.rate;
 }
 
+/** Tariffa di partenza per l'Italia peninsulare, IVA inclusa: quella da mostrare prima del checkout. */
+export async function getItalyShippingFrom(totalWeightKg = 0): Promise<number> {
+  return calculateShippingCost(totalWeightKg, "italy", await getShippingConfig());
+}
+
 export function getShippingZoneLabel(
   zone: ShippingZone,
   config: ShippingConfig = DEFAULT_SHIPPING_CONFIG

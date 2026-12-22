@@ -6,6 +6,7 @@ import { ArrowRight, BadgeCheck, CalendarDays, KeyRound, Star, Wrench, IdCard } 
 import type { Product } from "@/data/products";
 import { useCatalogDisplayPrice } from "@/lib/use-catalog-display-price";
 import { useUser } from "@/lib/user-context";
+import { USE_CASES } from "@/lib/use-cases";
 
 /**
  * "Scegli per uso": il cliente parte dal problema che deve risolvere, non dal chip.
@@ -113,6 +114,14 @@ export default function ShopByUse({ products }: { products: Product[] }) {
           );
         })}
       </ul>
+      <p className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+        <span className="text-muted">Come funziona:</span>
+        {USE_CASES.map((u) => (
+          <Link key={u.slug} href={`/soluzioni/${u.slug}`} className="font-medium text-accent hover:underline">
+            {u.label}
+          </Link>
+        ))}
+      </p>
     </section>
   );
 }
