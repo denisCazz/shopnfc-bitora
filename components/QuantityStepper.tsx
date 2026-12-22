@@ -97,7 +97,7 @@ export default function QuantityStepper({
                 onClick={() => set(preset)}
                 className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
                   active
-                    ? "bg-accent text-white shadow-sm"
+                    ? "bg-accent text-accent-foreground shadow-sm"
                     : "bg-background border border-border text-muted hover:text-foreground hover:border-accent/40"
                 }`}
               >

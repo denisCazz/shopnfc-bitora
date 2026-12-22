@@ -1131,7 +1131,7 @@ export default function TrackingAdminClient({
                       meta?.carrierTrackingNumber || order.tracking_number,
                     existingLabelUrl: meta?.spedireProLabelUrl,
                     existingCourier: meta?.spedireProCourier,
-                    itemsSummary: `Ordine #${orderCode} Shop NFC Bitora`,
+                    itemsSummary: `Ordine #${orderCode} NFC Facile`,
                   })
                 }
                 onSaved={(updatedMeta, newCarrierTracking) => {

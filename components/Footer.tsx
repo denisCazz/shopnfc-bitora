@@ -1,12 +1,13 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { Mail, Phone, MapPin } from "lucide-react";
 import { useLocale } from "@/lib/locale-context";
 import ThemeToggle from "@/components/ThemeToggle";
 import { SITE } from "@/lib/site";
+import BrandLogo from "@/components/BrandLogo";
 import { whatsappUrl } from "@/lib/whatsapp";
+import { USE_CASES } from "@/lib/use-cases";
 
 const infoLinkKeys = [
   { key: "footer.info_how_to_buy", href: "/come-acquistare" },
@@ -28,6 +29,7 @@ const catalogLinks = [
   { href: "/categories/soluzioni-nfc", label: "Soluzioni NFC" },
   { href: "/tag-nfc", label: "Tag NFC per aziende" },
   { href: "/tag-nfc-personalizzati", label: "Tag NFC personalizzati" },
+  ...USE_CASES.map((u) => ({ href: `/soluzioni/${u.slug}`, label: u.label })),
   { href: "/assistente", label: "Assistente AI Carrello" },
   { href: "/tracking", label: "Traccia il tuo ordine" },
   { href: "/assistenza", label: "Assistenza" },
@@ -37,22 +39,12 @@ export default function Footer() {
   const { t } = useLocale();
 
   return (
-    <footer id="contatti" className="border-t border-slate-200 bg-slate-700 text-slate-100">
-      <div className="max-w-[1120px] mx-auto px-6 md:px-12 lg:px-8 py-14 lg:py-16">
+    <footer id="contatti" className="bg-ink text-slate-100">
+      <div className="max-w-[1200px] mx-auto px-5 md:px-8 py-14 lg:py-16">
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-10">
           <div className="col-span-2 lg:col-span-1 flex flex-col items-start">
             <Link href="/" className="mb-4 flex items-center gap-2.5">
-              <Image
-                src={SITE.logo}
-                alt={SITE.name}
-                width={40}
-                height={40}
-                className="h-10 w-10 rounded-full object-cover"
-              />
-              <span className="flex items-baseline gap-1 tracking-tight">
-                <span className="text-[15px] font-semibold">Shop NFC</span>
-                <span className="text-[15px] font-medium text-slate-300">Bitora</span>
-              </span>
+              <BrandLogo tone="light" />
             </Link>
             <p className="text-sm text-slate-300 leading-relaxed">
               {t("footer.description")}
@@ -60,7 +52,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400 mb-4">
+            <h4 className="text-base font-bold text-white mb-4">
               Contatti
             </h4>
             <div className="space-y-2.5 text-sm text-slate-300">
@@ -98,7 +90,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400 mb-4">
+            <h4 className="text-base font-bold text-white mb-4">
               Catalogo
             </h4>
             <ul className="space-y-2">
@@ -113,7 +105,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400 mb-4">
+            <h4 className="text-base font-bold text-white mb-4">
               {t("footer.info")}
             </h4>
             <ul className="space-y-2">
@@ -128,7 +120,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400 mb-4">
+            <h4 className="text-base font-bold text-white mb-4">
               {t("footer.payments")}
             </h4>
             <div className="flex flex-col gap-1.5 mb-6">
@@ -138,12 +130,12 @@ export default function Footer() {
                 "Bonifico Bancario Anticipato",
               ].map((m) => (
                 <span key={m} className="inline-flex items-center gap-1.5 text-sm text-slate-300">
-                  <span className="w-1.5 h-1.5 rounded-full bg-sky-400/70 shrink-0" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-signal shrink-0" />
                   {m}
                 </span>
               ))}
             </div>
-            <h4 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400 mb-3">
+            <h4 className="text-base font-bold text-white mb-3">
               Piattaforma
             </h4>
             <a
@@ -152,20 +144,20 @@ export default function Footer() {
               rel="noopener noreferrer"
               className="text-sm text-slate-300 hover:text-white transition-colors"
             >
-              {SITE.parentName} →
+              {SITE.parentName}
             </a>
           </div>
         </div>
       </div>
 
-      <div className="border-t border-slate-600">
-        <div className="max-w-[1120px] mx-auto px-6 md:px-12 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div className="border-t border-white/15">
+        <div className="max-w-[1200px] mx-auto px-5 md:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2">
           <p className="text-xs text-slate-400">
             &copy; {new Date().getFullYear()} {SITE.legalName} · P.IVA {SITE.vat}. {t("footer.rights")}.
           </p>
           <div className="flex items-center gap-3">
             <span className="text-xs text-slate-400">
-              Un progetto{" "}
+              Un marchio{" "}
               <a
                 href={SITE.parentUrl}
                 target="_blank"

@@ -26,12 +26,12 @@ export default function AssistenteClient({
     <main className="flex-1 bg-slate-950 text-white">
       <div className="mx-auto max-w-[1120px] px-5 py-8 md:px-8 md:py-12 space-y-6">
         <div>
-          <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-sky-400/25 bg-sky-400/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-sky-200">
+          <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-sky-400/25 bg-sky-400/10 px-4 py-1.5 text-xs font-bold text-sky-200">
             <Sparkles className="h-3.5 w-3.5 text-sky-400" />
             Assistente AI · Carrello pronto da acquistare
           </p>
           <h1 className="max-w-3xl text-[clamp(1.9rem,4vw,2.9rem)] font-bold leading-[1.04] tracking-[-0.04em]">
-            Descrivi cosa ti serve: l&apos;AI prepara il carrello con i prodotti Shop NFC
+            Descrivi cosa ti serve: l&apos;AI prepara il carrello con i prodotti NFC Facile
           </h1>
           <p className="mt-3 max-w-2xl text-slate-300">
             Scrivi l&apos;uso (biglietti da visita, recensioni al tavolo, badge dipendenti, braccialetti, tag su metallo).

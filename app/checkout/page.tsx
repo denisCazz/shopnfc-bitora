@@ -1,9 +1,9 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { ShieldCheck, Phone, MessageCircle } from "lucide-react";
 import Footer from "@/components/Footer";
 import { SITE } from "@/lib/site";
+import BrandLogo from "@/components/BrandLogo";
 import { whatsappUrl } from "@/lib/whatsapp";
 import CheckoutClient from "./CheckoutClient";
 
@@ -14,18 +14,7 @@ export default function CheckoutPage() {
       <header className="border-b border-border bg-surface/95 backdrop-blur-md sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
           <Link href="/" className="flex items-center gap-2.5 shrink-0">
-            <Image
-              src={SITE.logo}
-              alt={SITE.name}
-              width={36}
-              height={36}
-              className="h-9 w-9 rounded-full object-cover"
-              priority
-            />
-            <span className="flex items-baseline gap-1 tracking-tight">
-              <span className="text-[15px] font-semibold text-foreground">Shop NFC</span>
-              <span className="text-[15px] font-medium text-muted">Bitora</span>
-            </span>
+            <BrandLogo size={36} priority />
           </Link>
 
           <div className="flex items-center gap-3 sm:gap-5">

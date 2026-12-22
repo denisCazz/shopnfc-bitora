@@ -1,19 +1,18 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MessageCircle, Sparkles } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 import { useLocale } from "@/lib/locale-context";
 import { whatsappUrl } from "@/lib/whatsapp";
 
-const HIDDEN_PREFIXES = ["/admin", "/checkout", "/login", "/register", "/ordine"];
+// Sulla scheda prodotto coprirebbe «Acquista subito»: WhatsApp e assistente sono già nel box.
+const HIDDEN_PREFIXES = ["/products", "/admin", "/checkout", "/login", "/register", "/ordine"];
 
 export default function QuoteFab() {
   const pathname = usePathname() || "/";
   const { t } = useLocale();
 
   if (HIDDEN_PREFIXES.some((p) => pathname.startsWith(p))) return null;
-  const onAssistantPage = pathname.startsWith("/assistente");
 
   const button =
     "group relative flex h-12 w-12 items-center justify-center rounded-full text-white shadow-lg transition hover:-translate-y-0.5";
@@ -22,16 +21,6 @@ export default function QuoteFab() {
 
   return (
     <div className="fixed bottom-24 right-6 z-40 flex flex-col items-end gap-2.5">
-      {!onAssistantPage && (
-        <Link
-          href="/assistente"
-          aria-label="Assistente AI Carrello"
-          className={`${button} bg-sky-500 shadow-sky-500/30 hover:bg-sky-400`}
-        >
-          <Sparkles className="h-5 w-5" />
-          <span className={tip}>Carrello AI Istantaneo</span>
-        </Link>
-      )}
       <a
         href={whatsappUrl(t("fab.wa_text"))}
         target="_blank"

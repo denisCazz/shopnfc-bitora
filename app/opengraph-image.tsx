@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
-export const alt = "Shop NFC Bitora";
+export const alt = "NFC Facile";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -10,7 +10,7 @@ export default async function Image() {
     (
       <div
         style={{
-          background: "#64748b",
+          background: "#ffd51f",
           width: "100%",
           height: "100%",
           display: "flex",
@@ -21,14 +21,14 @@ export default async function Image() {
           fontFamily: "sans-serif",
         }}
       >
-        <div style={{ fontSize: 22, letterSpacing: "0.28em", textTransform: "uppercase", color: "#86868b", marginBottom: 18 }}>
-          BITORA · SHOPNFC.BITORA.IT
+        <div style={{ fontSize: 22, fontWeight: 700, color: "#16203a", marginBottom: 18 }}>
+          NFC Facile
         </div>
-        <div style={{ fontSize: 72, fontWeight: 800, color: "#f5f5f7", letterSpacing: "-3px", lineHeight: 0.95 }}>
-          Tag, card e lettori NFC
+        <div style={{ fontSize: 72, fontWeight: 800, color: "#16203a", letterSpacing: "-3px", lineHeight: 0.95 }}>
+          Tag NFC programmati, pronti all’uso
         </div>
-        <div style={{ marginTop: 24, fontSize: 24, color: "#a1a1a6" }}>
-          Sticker · Tessere · Braccialetti · Lettori
+        <div style={{ marginTop: 24, fontSize: 24, color: "#16203a" }}>
+          Sticker, tessere, braccialetti e lettori
         </div>
       </div>
     ),

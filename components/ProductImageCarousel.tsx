@@ -22,7 +22,7 @@ export default function ProductImageCarousel({
 
   if (images.length === 0) {
     return (
-      <div className="relative aspect-square bg-gradient-to-br from-stone-50 to-sky-50/30 rounded-2xl border border-border overflow-hidden flex items-center justify-center">
+      <div className="relative aspect-square bg-photo rounded-2xl border border-border overflow-hidden flex items-center justify-center">
         <span className="text-4xl font-bold text-muted/20">
           {productName.charAt(0)}
         </span>
@@ -37,7 +37,7 @@ export default function ProductImageCarousel({
       <div className="space-y-3">
         {/* Main image */}
         <div
-          className="relative aspect-square bg-gradient-to-br from-stone-50 to-sky-50/30 rounded-2xl border border-border overflow-hidden cursor-zoom-in group"
+          className="relative aspect-square bg-photo rounded-3xl overflow-hidden cursor-zoom-in group"
           onClick={() => setLightbox(true)}
         >
           <Image
@@ -46,7 +46,7 @@ export default function ProductImageCarousel({
             fill
             sizes="(max-width: 1024px) 100vw, 50vw"
             quality={90}
-            className="object-contain p-8"
+            className="object-cover mix-blend-multiply"
             priority
           />
           <div className="absolute bottom-3 right-3 p-2 rounded-xl bg-surface/80 backdrop-blur-sm border border-border opacity-0 group-hover:opacity-100 transition-opacity">

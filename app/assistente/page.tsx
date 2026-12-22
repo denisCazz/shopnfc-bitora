@@ -10,7 +10,7 @@ import AssistenteClient from "./AssistenteClient";
 export const metadata = buildPageMetadata({
   title: "Assistente AI: configura il carrello e acquista",
   description:
-    "Descrivi cosa vuoi fare con i tag NFC. L'assistente Shop NFC sceglie gli articoli del catalogo, pre-compila il carrello e ti porta al checkout.",
+    "Descrivi cosa vuoi fare con i tag NFC. L'assistente NFC Facile sceglie gli articoli del catalogo, pre-compila il carrello e ti porta al checkout.",
   path: "/assistente",
 });
 

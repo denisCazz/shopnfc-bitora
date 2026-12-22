@@ -65,7 +65,7 @@ export default function RegisterPrivatoPage() {
 
         <div className="w-full max-w-md">
           <div className="rounded-3xl overflow-hidden border-2 border-border bg-surface shadow-md">
-            <div className="h-2 w-full bg-gradient-to-r from-sky-500 to-amber-400" />
+            <div className="h-2 w-full bg-signal" />
 
             <div className="p-8">
               {error && (

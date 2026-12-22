@@ -1,15 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Gabarito, Hanken_Grotesk } from "next/font/google";
 import "./globals.css";
 import AppProviders from "@/components/AppProviders";
 import EnvBanner from "@/components/EnvBanner";
 import { SITE } from "@/lib/site";
 
-const jakarta = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-});
+const hanken = Hanken_Grotesk({ variable: "--font-hanken", subsets: ["latin"] });
+const gabarito = Gabarito({ variable: "--font-gabarito", subsets: ["latin"] });
 
 const siteUrl = SITE.url;
 
@@ -26,13 +23,17 @@ export const metadata: Metadata = {
     template: `%s | ${SITE.name}`,
   },
   description:
-    "Catalogo NFC Bitora: sticker, tessere, braccialetti, tag industriali, gadget e lettori. Programmazione inclusa. Spedizione soggetta a disponibilità, solitamente entro 7 giorni.",
+    "NFC Facile: sticker, tessere, braccialetti, tag industriali, gadget e lettori. Programmazione inclusa. Spedizione soggetta a disponibilità, solitamente entro 7 giorni.",
   keywords:
-    "shop nfc bitora, shop nfc, tag nfc, tessere nfc, sticker nfc, braccialetti nfc, lettori nfc, ntag213, mifare, bitora",
+    "nfc facile, tag nfc, tessere nfc, tessere nfc personalizzate, sticker nfc, braccialetti nfc, lettori nfc, ntag213, mifare, tag nfc programmati",
   authors: [{ name: SITE.legalName }],
-  creator: "Bitora.it",
+  creator: SITE.legalName,
   icons: {
-    icon: "/favicon.ico",
+    icon: [
+      { url: "/nfc-facile-icon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "any" },
+    ],
+    apple: "/nfc-facile-icon.svg",
   },
   openGraph: {
     type: "website",
@@ -41,7 +42,7 @@ export const metadata: Metadata = {
     siteName: SITE.name,
     title: `${SITE.name} | Tag, card e lettori NFC`,
     description:
-      "Catalogo NFC Bitora: sticker, tessere, braccialetti, tag industriali e lettori. Programmazione inclusa.",
+      "NFC Facile: sticker, tessere, braccialetti, tag industriali e lettori. Programmazione inclusa.",
     images: [
       {
         url: "/nfc.png",
@@ -54,7 +55,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: `${SITE.name} | Tag, card e lettori NFC`,
-    description: "Catalogo NFC Bitora: sticker, tessere, braccialetti e lettori.",
+    description: "NFC Facile: sticker, tessere, braccialetti e lettori.",
     images: ["/nfc.png"],
   },
   robots: {
@@ -76,7 +77,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="it" suppressHydrationWarning>
+    <html lang="it" className={`${hanken.variable} ${gabarito.variable}`} suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -84,7 +85,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${jakarta.variable} antialiased`}>
+      <body className="antialiased">
         <EnvBanner />
         <AppProviders>{children}</AppProviders>
       </body>

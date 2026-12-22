@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SITE } from "@/lib/site";
+import { minOrderTotal } from "@/lib/volume-pricing";
 
 const DEFAULT_OG_IMAGE = "/nfc.png";
 
@@ -39,7 +40,7 @@ export function buildPageMetadata({
 }: PageMetadataInput): Metadata {
   const url = absoluteUrl(path);
   const ogImage = image || DEFAULT_OG_IMAGE;
-  const baseTitle = title.replace(/\s*\|\s*(Shop NFC Bitora|Shop NFC)\s*$/i, "").trim();
+  const baseTitle = title.replace(/\s*\|\s*(NFC Facile|Shop NFC Bitora|Shop NFC)\s*$/i, "").trim();
   const fullTitle = `${baseTitle} | ${SITE.name}`;
 
   return {
@@ -121,7 +122,11 @@ export interface ProductSchemaInput {
   sku?: string | null;
   ean13?: string | null;
   brand?: string | null;
+  /** Prezzo al pezzo, IVA inclusa. */
   price: number;
+  /** Pezzi minimi per ordine: il prezzo dichiarato è quello del lotto minimo. */
+  minQuantity: number;
+  shippingCost: number;
   inStock: boolean;
   categoryName?: string;
 }
@@ -147,7 +152,16 @@ export function productJsonLd(input: ProductSchemaInput) {
       "@type": "Offer",
       url: absoluteUrl(`/products/${input.slug}`),
       priceCurrency: "EUR",
-      price: input.price.toFixed(2),
+      price: minOrderTotal(input.price, input.minQuantity).toFixed(2),
+      ...(input.minQuantity > 1
+        ? {
+            eligibleQuantity: {
+              "@type": "QuantitativeValue",
+              minValue: input.minQuantity,
+              unitCode: "C62",
+            },
+          }
+        : {}),
       itemCondition: "https://schema.org/NewCondition",
       availability: input.inStock
         ? "https://schema.org/InStock"
@@ -157,7 +171,7 @@ export function productJsonLd(input: ProductSchemaInput) {
         "@type": "OfferShippingDetails",
         shippingRate: {
           "@type": "MonetaryAmount",
-          value: "8.50",
+          value: input.shippingCost.toFixed(2),
           currency: "EUR",
         },
         shippingDestination: {
@@ -169,7 +183,7 @@ export function productJsonLd(input: ProductSchemaInput) {
           handlingTime: {
             "@type": "QuantitativeValue",
             minValue: 1,
-            maxValue: 3,
+            maxValue: 7,
             unitCode: "DAY",
           },
           transitTime: {

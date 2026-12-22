@@ -1,7 +1,7 @@
 export const SITE = {
-  name: "Shop NFC Bitora",
-  shortName: "Shop NFC Bitora",
-  tagline: "Tag, card, braccialetti e lettori NFC",
+  name: "NFC Facile",
+  shortName: "NFC Facile",
+  tagline: "Tag, tessere, braccialetti e lettori NFC già programmati",
   url: process.env.NEXT_PUBLIC_APP_URL || "https://shopnfc.bitora.it",
   legalName: "Bitora di Denis Cazzulo",
   vat: "13359170019",
@@ -14,7 +14,7 @@ export const SITE = {
   mapsQuery: "Bitora+Carmagnola+TO",
   bankHolder: "Denis Cazzulo",
   iban: "IT76S0708461620000000920491",
-  logo: "/bitora.png",
+  logo: "/nfc-facile-icon.svg",
   /** Link diretto "Scrivi una recensione" di Google (Business Profile → Chiedi recensioni).
    *  Finché non è impostato si apre la scheda Bitora su Google Maps. */
   reviewUrl:

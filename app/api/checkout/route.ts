@@ -28,6 +28,12 @@ import { retailFromCatalog, roundMoney } from "@/lib/pricing";
 import { getPricingConfig } from "@/lib/pricing-server";
 import { minQuantityForProduct } from "@/lib/min-quantity";
 import {
+  isVolumeEligible,
+  qualifiesForFreeShipping,
+  quantityByProduct,
+  volumeUnitPrice,
+} from "@/lib/volume-pricing";
+import {
   discountErrorMessage,
   redeemDiscountCode,
   resolveCheckoutDiscount,
@@ -112,6 +118,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Carrello vuoto" }, { status: 400 });
     }
 
+    // Quantità solo intere e positive: una riga negativa abbasserebbe il totale.
+    if (items.some((i) => !Number.isSafeInteger(i.quantity) || i.quantity < 1)) {
+      return NextResponse.json({ error: "Quantità non valida nel carrello" }, { status: 400 });
+    }
+
     if (acceptedTerms !== true) {
       return NextResponse.json(
         { error: "Devi accettare le Condizioni di vendita e la Politica resi e recesso." },
@@ -175,6 +186,10 @@ export async function POST(req: NextRequest) {
         fragileShippingCost: products.fragileShippingCost,
         catalogPrice: products.catalogPrice,
         price: products.price,
+        minQuantity: products.minQuantity,
+        sku: products.sku,
+        slug: products.slug,
+        nameIt: products.nameIt,
         categorySlug: categories.slug,
       })
       .from(products)
@@ -196,8 +211,16 @@ export async function POST(req: NextRequest) {
     const printableMap = new Map(
       dbProducts.map((p) => [p.id, productNeedsPrintOption({ categorySlug: p.categorySlug })])
     );
+    // Sconto quantità (lib/volume-pricing): stessa regola del carrello. Non cumulabile con lo sconto rivenditore.
+    const volumeEligibleMap = new Map(
+      dbProducts.map((p) => [p.id, isVolumeEligible(minQuantityForProduct(p.minQuantity, p), dealerDiscount > 0)])
+    );
+    const qtyByProduct = quantityByProduct(items);
     items = items.map((item) => {
-      const base = applyDealerDiscount(retailMap.get(item.id) ?? 0, dealerDiscount);
+      const listBase = applyDealerDiscount(retailMap.get(item.id) ?? 0, dealerDiscount);
+      const base = volumeEligibleMap.get(item.id)
+        ? volumeUnitPrice(listBase, qtyByProduct.get(item.id) ?? item.quantity)
+        : listBase;
       const option = printableMap.get(item.id)
         ? parsePrintOption(item.printOption)
         : "none";
@@ -359,7 +382,6 @@ export async function POST(req: NextRequest) {
           ? Math.round(fragileNet * (1 + shippingConfig.ivaRate) * 100) / 100
           : fragileNet
         : 0;
-    const totalShippingCost = Math.round((shippingCost + fragileShippingCost) * 100) / 100;
 
     const companyName = billingInfo?.company?.trim();
     if (companyName && shippingInfo.country === "Italia") {
@@ -411,6 +433,10 @@ export async function POST(req: NextRequest) {
       );
     }
     const discountAmount = discount.applied ? discount.amount : 0;
+
+    // Spedizione gratuita sopra soglia (solo tariffa base; il sovrapprezzo fragile resta).
+    const freeShipping = qualifiesForFreeShipping(round2(persistedSubtotal - discountAmount), zone);
+    const totalShippingCost = round2((freeShipping ? 0 : shippingCost) + fragileShippingCost);
 
     const total = round2(persistedSubtotal - discountAmount + totalShippingCost);
     const persistedTaxAmount = chargedItalianVat({

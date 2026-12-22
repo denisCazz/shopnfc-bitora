@@ -1185,7 +1185,7 @@ async function tryOpenAiRecommendation(
         messages: [
           {
             role: "system",
-            content: `Sei l'assistente agli acquisti di Shop NFC Bitora. L'obiettivo è convertire subito il cliente pre-compilando il carrello con i prodotti esatti del catalogo (evitando che invii una richiesta di preventivo).
+            content: `Sei l'assistente agli acquisti di NFC Facile. L'obiettivo è convertire subito il cliente pre-compilando il carrello con i prodotti esatti del catalogo (evitando che invii una richiesta di preventivo).
 Catalogo disponibile: ${JSON.stringify(catalogDigest)}
 Opzioni stampa (solo per categorySlug === "tessere-nfc"): "none" (+0€), "black" (+${printPrices.black}€), "color1" (+${printPrices.color1}€), "color2" (+${printPrices.color2}€).
 Rispondi SOLO in JSON con questo schema:

@@ -1,5 +1,5 @@
 /**
- * Shipping cost calculation for Shop NFC Bitora.
+ * Shipping cost calculation for NFC Facile.
  *
  * Rates are stored in the `app_settings` table (key = "shipping").
  * Falls back to hardcoded defaults if the DB record is missing.
@@ -140,6 +140,11 @@ export function calculateShippingCost(
     return Math.round(tier.rate * (1 + config.ivaRate) * 100) / 100;
   }
   return tier.rate;
+}
+
+/** Tariffa di partenza per l'Italia peninsulare, IVA inclusa: quella da mostrare prima del checkout. */
+export async function getItalyShippingFrom(totalWeightKg = 0): Promise<number> {
+  return calculateShippingCost(totalWeightKg, "italy", await getShippingConfig());
 }
 
 export function getShippingZoneLabel(

@@ -21,6 +21,13 @@ export function isKitProduct(product: KitProductHint): boolean {
   });
 }
 
+/** Lettori e scrittori: hardware che si compra anche in un solo esemplare. */
+export function isReaderProduct(product: KitProductHint): boolean {
+  const slug = product.slug?.trim() ?? "";
+  const sku = product.sku?.trim() ?? "";
+  return /^lettor[ei]-/i.test(slug) || /^RD-/i.test(sku);
+}
+
 export function normalizeMinQuantity(value: unknown): number {
   const n = typeof value === "number" ? value : Number.parseInt(String(value ?? ""), 10);
   if (!Number.isFinite(n) || n < 1) return DEFAULT_MIN_QUANTITY;
@@ -28,7 +35,7 @@ export function normalizeMinQuantity(value: unknown): number {
 }
 
 export function minQuantityForProduct(value: unknown, product?: KitProductHint): number {
-  if (product && isKitProduct(product)) return 1;
+  if (product && (isKitProduct(product) || isReaderProduct(product))) return 1;
   return normalizeMinQuantity(value);
 }
 

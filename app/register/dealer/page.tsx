@@ -81,7 +81,7 @@ export default function DealerRegisterPage() {
 
         <div className="w-full max-w-md">
           <div className="rounded-3xl overflow-hidden border-2 border-border bg-surface shadow-md">
-            <div className="h-2 w-full bg-gradient-to-r from-blue-600 to-indigo-500" />
+            <div className="h-2 w-full bg-sky-500" />
 
             <div className="p-8">
               {error && (

@@ -38,9 +38,9 @@ export default function ProductGrid({
 
   return (
     <div className="flex-1 min-w-0">
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-4">
-        {visible.map((product, i) => (
-          <ProductCard key={product.id} product={product} index={i} />
+      <div className="grid grid-cols-2 gap-x-4 gap-y-9 md:grid-cols-3 md:gap-x-6 md:gap-y-12 xl:grid-cols-4">
+        {visible.map((product) => (
+          <ProductCard key={product.id} product={product} />
         ))}
       </div>
 
@@ -48,7 +48,7 @@ export default function ProductGrid({
         <div className="flex justify-center mt-8">
           <button
             onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg border border-border bg-surface text-sm font-medium text-foreground hover:bg-stone-50 dark:hover:bg-stone-800/50 hover:border-accent/30 transition-colors duration-200 shadow-sm"
+            className="inline-flex items-center gap-2 px-7 py-3 rounded-full border-2 border-foreground bg-surface text-sm font-bold text-foreground hover:bg-stone-50 dark:hover:bg-stone-800/50 hover:border-accent/30 transition-colors duration-200"
           >
             <ChevronDown className="w-4 h-4" />
             {t("grid.load_more")}
