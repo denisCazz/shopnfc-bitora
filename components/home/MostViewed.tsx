@@ -21,17 +21,17 @@ export default function MostViewed({ products }: { products: Product[] }) {
   if (items.length < 3) return null;
 
   return (
-    <section aria-labelledby="most-viewed" className="mx-auto w-full max-w-[1200px] px-5 pt-10 md:px-8">
-      <div className="mb-4">
-        <h2 id="most-viewed" className="text-2xl font-bold tracking-tight md:text-3xl">
+    <section aria-labelledby="most-viewed" className="mx-auto w-full max-w-[1200px] px-5 pt-14 md:px-8">
+      <div className="mb-6">
+        <h2 id="most-viewed" className="text-3xl font-bold tracking-tight md:text-4xl">
           I più visti
         </h2>
         <p className="text-sm text-muted">I prodotti che i clienti guardano di più in questo periodo.</p>
       </div>
-      <div className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 scrollbar-none md:mx-0 md:grid md:grid-cols-5 md:overflow-visible md:px-0">
-        {items.map((p, i) => (
+      <div className="-mx-5 flex snap-x snap-mandatory scroll-pl-5 gap-4 overflow-x-auto px-5 pb-2 scrollbar-none md:mx-0 md:grid md:grid-cols-5 md:overflow-visible md:px-0">
+        {items.map((p) => (
           <div key={p.id} className="w-[46%] shrink-0 snap-start sm:w-[31%] md:w-auto">
-            <ProductCard product={p} index={i} />
+            <ProductCard product={p} />
           </div>
         ))}
       </div>

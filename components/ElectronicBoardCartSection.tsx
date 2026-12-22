@@ -159,7 +159,7 @@ export default function ElectronicBoardCartSection({
       <button
         type="button"
         disabled
-        className="flex-1 py-3 px-6 rounded-xl bg-stone-200 dark:bg-stone-800 text-stone-500 dark:text-stone-400 font-semibold cursor-not-allowed flex items-center justify-center gap-2"
+        className="flex-1 py-3 px-3 text-sm rounded-xl bg-stone-200 dark:bg-stone-800 text-stone-500 dark:text-stone-400 font-semibold cursor-not-allowed flex items-center justify-center gap-2"
       >
         {t("product.out_of_stock")}
       </button>
@@ -283,7 +283,7 @@ export default function ElectronicBoardCartSection({
           type="button"
           onClick={handleAddToCart}
           disabled={!canAdd}
-          className={`flex-1 py-3 px-6 rounded-xl border-2 font-semibold transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] flex items-center justify-center gap-2 ${
+          className={`flex-1 py-3 px-3 text-sm rounded-xl border-2 font-semibold transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] flex items-center justify-center gap-2 ${
             added
               ? "border-green-500 bg-green-50 dark:bg-green-950/30 text-green-600 dark:text-green-400"
               : "border-accent text-accent hover:bg-sky-50 dark:hover:bg-sky-950/20"
@@ -306,7 +306,7 @@ export default function ElectronicBoardCartSection({
             type="button"
             onClick={handleBuyNow}
             disabled={!canAdd}
-            className="flex-1 py-3 px-6 rounded-xl bg-gradient-to-r from-sky-400 to-sky-600 text-white font-semibold hover:shadow-lg hover:shadow-sky-500/25 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none"
+            className="flex-1 py-3 px-3 text-sm rounded-xl bg-sky-500 text-white font-semibold hover:bg-sky-600 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none"
           >
             <Zap className="w-5 h-5" />
             {t("product.buy_now")}

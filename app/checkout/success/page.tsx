@@ -107,7 +107,7 @@ export default async function CheckoutSuccessPage({
         <div className="flex flex-col sm:flex-row flex-wrap gap-3 justify-center">
           <Link
             href={orderCode ? `/tracking?code=${encodeURIComponent(orderCode)}` : "/tracking"}
-            className="inline-flex justify-center items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-sky-400 to-sky-600 text-white font-semibold hover:shadow-lg hover:shadow-sky-500/25 transition-all"
+            className="inline-flex justify-center items-center gap-2 px-6 py-3 rounded-xl bg-sky-500 text-white font-semibold hover:bg-sky-600 transition-all"
           >
             <PackageSearch className="w-4 h-4" />
             Traccia il tuo ordine

@@ -44,7 +44,7 @@ export default function RegisterPage() {
             href="/register/privato"
             className="group relative flex flex-col rounded-3xl overflow-hidden border-2 border-border hover:border-accent bg-surface shadow-md hover:shadow-xl hover:shadow-accent/10 transition-all duration-300 hover:-translate-y-1"
           >
-            <div className="h-2 w-full bg-gradient-to-r from-sky-500 to-amber-400" />
+            <div className="h-2 w-full bg-signal" />
 
             <div className="flex flex-col flex-1 p-7 gap-5">
               <div className="flex items-center gap-4">
@@ -74,7 +74,7 @@ export default function RegisterPage() {
             href="/register/dealer"
             className="group relative flex flex-col rounded-3xl overflow-hidden border-2 border-border hover:border-blue-500 bg-surface shadow-md hover:shadow-xl hover:shadow-blue-500/10 transition-all duration-300 hover:-translate-y-1"
           >
-            <div className="h-2 w-full bg-gradient-to-r from-blue-600 to-indigo-500" />
+            <div className="h-2 w-full bg-sky-500" />
 
             <div className="flex flex-col flex-1 p-7 gap-5">
               <div className="absolute top-5 right-5">

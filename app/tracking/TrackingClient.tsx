@@ -178,7 +178,7 @@ export default function TrackingClient({
           <button
             type="submit"
             disabled={loading}
-            className="px-7 py-3.5 rounded-xl bg-gradient-to-r from-sky-400 to-sky-600 text-white font-semibold text-sm hover:shadow-lg hover:shadow-sky-500/25 transition-all flex items-center justify-center gap-2 disabled:opacity-60 shrink-0"
+            className="px-7 py-3.5 rounded-xl bg-sky-500 text-white font-semibold text-sm hover:bg-sky-600 transition-all flex items-center justify-center gap-2 disabled:opacity-60 shrink-0"
           >
             {loading ? (
               <>
@@ -224,7 +224,7 @@ export default function TrackingClient({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-5">
               <div>
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-muted">
+                  <span className="text-xs font-semibold text-muted">
                     {tracking.source === "website_order" ? "Ordine Web" : "Ordine Diretto Bitora"}
                   </span>
                   <span className="text-lg font-mono font-bold text-foreground">
@@ -359,7 +359,7 @@ export default function TrackingClient({
                           href={tracking.supplierPreviewUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-accent text-white text-xs font-bold hover:opacity-95 transition-opacity"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-accent text-accent-foreground text-xs font-bold hover:opacity-95 transition-opacity"
                         >
                           Visualizza Preview del Fornitore
                           <ExternalLink className="w-3.5 h-3.5" />
@@ -430,7 +430,7 @@ export default function TrackingClient({
                                 : isCompleted
                                   ? "bg-emerald-600 text-white"
                                   : isCurrent
-                                    ? "bg-accent text-white"
+                                    ? "bg-accent text-accent-foreground"
                                     : "bg-stone-200 dark:bg-stone-800 text-muted"
                             }`}
                           >
@@ -482,7 +482,7 @@ export default function TrackingClient({
               <div className="rounded-2xl border border-sky-200 dark:border-sky-800/60 bg-sky-50/50 dark:bg-sky-950/20 p-5 space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <span className="text-xs font-semibold uppercase tracking-wider text-accent">
+                    <span className="text-xs font-semibold text-accent">
                       Tracciamento Corriere Espresso
                     </span>
                     <h3 className="text-base font-bold text-foreground mt-0.5">
@@ -498,7 +498,7 @@ export default function TrackingClient({
                       href={tracking.carrierDirectUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-accent text-white text-xs sm:text-sm font-bold hover:opacity-95 transition-opacity self-start sm:self-auto"
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-accent text-accent-foreground text-xs sm:text-sm font-bold hover:opacity-95 transition-opacity self-start sm:self-auto"
                     >
                       Traccia sul sito {tracking.carrierName}
                       <ExternalLink className="w-4 h-4" />
@@ -549,7 +549,7 @@ export default function TrackingClient({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
               {/* Cronologia Eventi */}
               <div className="space-y-3">
-                <h3 className="text-sm font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
+                <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
                   <Clock className="w-4 h-4 text-accent" />
                   Cronologia aggiornamenti
                 </h3>
@@ -603,7 +603,7 @@ export default function TrackingClient({
 
               {/* Riepilogo fornitura */}
               <div className="space-y-3">
-                <h3 className="text-sm font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
+                <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
                   <Package className="w-4 h-4 text-accent" />
                   Riepilogo fornitura
                 </h3>

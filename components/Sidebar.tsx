@@ -315,7 +315,7 @@ export default function Sidebar({
           <div className="bg-surface border border-border rounded-2xl p-4 shadow-sm">
             {chipSection(false)}
             <div className="border-t border-border/60 my-3" />
-            <h3 className="text-xs font-semibold text-muted uppercase tracking-widest mb-4 px-2">
+            <h3 className="text-xs font-semibold text-muted mb-4 px-2">
               {t("sidebar.categories")}
             </h3>
             <nav className="space-y-0.5">{categoryList(false)}</nav>

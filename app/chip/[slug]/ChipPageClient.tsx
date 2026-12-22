@@ -60,7 +60,7 @@ export default function ChipPageClient({
         user={user}
       />
 
-      <main className="flex-1 max-w-7xl mx-auto w-full px-4 py-8">
+      <main className="flex-1 max-w-[1200px] mx-auto w-full px-5 md:px-8 py-8">
         <nav className="flex items-center gap-1.5 text-xs sm:text-sm text-muted mb-6 overflow-x-auto scrollbar-none lowercase">
           <Link href="/" className="hover:text-accent transition-colors shrink-0">home</Link>
           <span className="text-border shrink-0">/</span>

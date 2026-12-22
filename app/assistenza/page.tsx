@@ -43,7 +43,7 @@ export default function AssistenzaPage() {
               </a>
               <Link
                 href="/assistente"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-sky-500 px-5 py-3 text-sm font-semibold hover:bg-sky-400"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-sky-500 px-5 py-3 text-sm font-semibold hover:bg-sky-600"
               >
                 <FileText className="w-4 h-4" />
                 {t("fab.quote")}
@@ -151,7 +151,7 @@ export default function AssistenzaPage() {
               href={`https://www.google.com/maps/search/?api=1&query=${SITE.mapsQuery}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 mt-3 px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-sky-600 text-white text-xs font-semibold hover:shadow-lg hover:shadow-sky-500/25 transition-all duration-200 hover:-translate-y-0.5 active:scale-95"
+              className="inline-flex items-center gap-2 mt-3 px-4 py-2.5 rounded-xl bg-sky-500 text-white text-xs font-semibold hover:bg-sky-600 transition-all duration-200 hover:-translate-y-0.5 active:scale-95"
             >
               <MapPin className="w-4 h-4" />
               {t("footer.find_us")}

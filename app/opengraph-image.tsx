@@ -10,7 +10,7 @@ export default async function Image() {
     (
       <div
         style={{
-          background: "#0c4a6e",
+          background: "#ffd51f",
           width: "100%",
           height: "100%",
           display: "flex",
@@ -21,14 +21,14 @@ export default async function Image() {
           fontFamily: "sans-serif",
         }}
       >
-        <div style={{ fontSize: 22, letterSpacing: "0.28em", textTransform: "uppercase", color: "#7dd3fc", marginBottom: 18 }}>
-          NFC FACILE
+        <div style={{ fontSize: 22, fontWeight: 700, color: "#16203a", marginBottom: 18 }}>
+          NFC Facile
         </div>
-        <div style={{ fontSize: 72, fontWeight: 800, color: "#f5f5f7", letterSpacing: "-3px", lineHeight: 0.95 }}>
+        <div style={{ fontSize: 72, fontWeight: 800, color: "#16203a", letterSpacing: "-3px", lineHeight: 0.95 }}>
           Tag NFC programmati, pronti all’uso
         </div>
-        <div style={{ marginTop: 24, fontSize: 24, color: "#bae6fd" }}>
-          Sticker · Tessere · Braccialetti · Lettori
+        <div style={{ marginTop: 24, fontSize: 24, color: "#16203a" }}>
+          Sticker, tessere, braccialetti e lettori
         </div>
       </div>
     ),

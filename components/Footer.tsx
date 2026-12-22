@@ -39,8 +39,8 @@ export default function Footer() {
   const { t } = useLocale();
 
   return (
-    <footer id="contatti" className="border-t border-slate-200 bg-slate-700 text-slate-100">
-      <div className="max-w-[1120px] mx-auto px-6 md:px-12 lg:px-8 py-14 lg:py-16">
+    <footer id="contatti" className="bg-ink text-slate-100">
+      <div className="max-w-[1200px] mx-auto px-5 md:px-8 py-14 lg:py-16">
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-10">
           <div className="col-span-2 lg:col-span-1 flex flex-col items-start">
             <Link href="/" className="mb-4 flex items-center gap-2.5">
@@ -52,7 +52,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400 mb-4">
+            <h4 className="text-base font-bold text-white mb-4">
               Contatti
             </h4>
             <div className="space-y-2.5 text-sm text-slate-300">
@@ -90,7 +90,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400 mb-4">
+            <h4 className="text-base font-bold text-white mb-4">
               Catalogo
             </h4>
             <ul className="space-y-2">
@@ -105,7 +105,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400 mb-4">
+            <h4 className="text-base font-bold text-white mb-4">
               {t("footer.info")}
             </h4>
             <ul className="space-y-2">
@@ -120,7 +120,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400 mb-4">
+            <h4 className="text-base font-bold text-white mb-4">
               {t("footer.payments")}
             </h4>
             <div className="flex flex-col gap-1.5 mb-6">
@@ -130,12 +130,12 @@ export default function Footer() {
                 "Bonifico Bancario Anticipato",
               ].map((m) => (
                 <span key={m} className="inline-flex items-center gap-1.5 text-sm text-slate-300">
-                  <span className="w-1.5 h-1.5 rounded-full bg-sky-400/70 shrink-0" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-signal shrink-0" />
                   {m}
                 </span>
               ))}
             </div>
-            <h4 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400 mb-3">
+            <h4 className="text-base font-bold text-white mb-3">
               Piattaforma
             </h4>
             <a
@@ -144,14 +144,14 @@ export default function Footer() {
               rel="noopener noreferrer"
               className="text-sm text-slate-300 hover:text-white transition-colors"
             >
-              {SITE.parentName} →
+              {SITE.parentName}
             </a>
           </div>
         </div>
       </div>
 
-      <div className="border-t border-slate-600">
-        <div className="max-w-[1120px] mx-auto px-6 md:px-12 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div className="border-t border-white/15">
+        <div className="max-w-[1200px] mx-auto px-5 md:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2">
           <p className="text-xs text-slate-400">
             &copy; {new Date().getFullYear()} {SITE.legalName} · P.IVA {SITE.vat}. {t("footer.rights")}.
           </p>

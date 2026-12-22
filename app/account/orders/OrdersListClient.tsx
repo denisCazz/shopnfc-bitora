@@ -226,7 +226,7 @@ export default function OrdersListClient({ orders }: { orders: Order[] }) {
                       <div className="mt-3">
                         <table className="w-full text-sm">
                           <thead>
-                            <tr className="text-xs text-[var(--color-foreground)]/50 uppercase">
+                            <tr className="text-xs text-[var(--color-foreground)]/50 ">
                               <th className="text-left py-2 font-medium">
                                 Prodotto
                               </th>
@@ -305,7 +305,7 @@ export default function OrdersListClient({ orders }: { orders: Order[] }) {
                       {/* Shipping address */}
                       {order.shipping_address?.address && (
                         <div className="mt-3 pt-3 border-t border-[var(--color-muted)]/20">
-                          <p className="text-xs font-medium text-[var(--color-foreground)]/50 uppercase mb-1">
+                          <p className="text-xs font-medium text-[var(--color-foreground)]/50 mb-1">
                             Indirizzo di spedizione
                           </p>
                           <p className="text-sm text-[var(--color-foreground)]/70">
@@ -328,7 +328,7 @@ export default function OrdersListClient({ orders }: { orders: Order[] }) {
                       {/* Bank transfer receipt upload */}
                       {order.payment_method === "bank_transfer" && (
                         <div className="mt-3 pt-3 border-t border-[var(--color-muted)]/20">
-                          <p className="text-xs font-medium text-[var(--color-foreground)]/50 uppercase mb-2">
+                          <p className="text-xs font-medium text-[var(--color-foreground)]/50 mb-2">
                             Contabile bonifico
                           </p>
                           {!order.bank_transfer_receipt_url && (
@@ -346,7 +346,7 @@ export default function OrdersListClient({ orders }: { orders: Order[] }) {
                       )}
 
                       <div className="mt-3 pt-3 border-t border-[var(--color-muted)]/20">
-                        <p className="text-xs font-medium text-[var(--color-foreground)]/50 uppercase mb-2">
+                        <p className="text-xs font-medium text-[var(--color-foreground)]/50 mb-2">
                           Grafica personalizzata
                         </p>
                         <p className="text-sm text-[var(--color-foreground)]/60 mb-3">

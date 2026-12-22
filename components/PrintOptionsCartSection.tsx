@@ -11,6 +11,7 @@ import { minQuantityForProduct } from "@/lib/min-quantity";
 import QuantityStepper from "@/components/QuantityStepper";
 import VolumeTierHint from "@/components/product/VolumeTierHint";
 import { isVolumeEligible, volumeUnitPrice } from "@/lib/volume-pricing";
+import CardLogoPreview from "@/components/product/CardLogoPreview";
 import PrintConditionsAcceptance from "@/components/PrintConditionsAcceptance";
 import {
   DEFAULT_PRINT_PRICES,
@@ -144,7 +145,7 @@ export default function PrintOptionsCartSection({
     return (
       <button
         disabled
-        className="flex-1 py-3 px-6 rounded-xl bg-stone-200 dark:bg-stone-800 text-stone-500 dark:text-stone-400 font-semibold cursor-not-allowed flex items-center justify-center gap-2"
+        className="flex-1 py-3 px-3 text-sm rounded-xl bg-stone-200 dark:bg-stone-800 text-stone-500 dark:text-stone-400 font-semibold cursor-not-allowed flex items-center justify-center gap-2"
       >
         {t("product.out_of_stock")}
       </button>
@@ -158,6 +159,7 @@ export default function PrintOptionsCartSection({
           <StepBadge n={1} />
           {t("print.option_title")}
         </p>
+        <CardLogoPreview slug={product.slug} printOption={printOption} />
         <div className="space-y-2">
           {OPTION_KEYS.map((opt) => {
             const extra = printSurcharge(opt.value, printPrices);
@@ -333,7 +335,7 @@ export default function PrintOptionsCartSection({
         <button
           type="button"
           onClick={handleAddToCart}
-          className={`flex-1 py-3 px-6 rounded-xl border-2 font-semibold transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] flex items-center justify-center gap-2 ${
+          className={`flex-1 py-3 px-3 text-sm rounded-xl border-2 font-semibold transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] flex items-center justify-center gap-2 ${
             added
               ? "border-green-500 bg-green-50 dark:bg-green-950/30 text-green-600 dark:text-green-400"
               : "border-accent text-accent hover:bg-sky-50 dark:hover:bg-sky-950/20"
@@ -355,7 +357,7 @@ export default function PrintOptionsCartSection({
           <button
             type="button"
             onClick={handleBuyNow}
-            className="flex-1 py-3 px-6 rounded-xl bg-gradient-to-r from-sky-400 to-sky-600 text-white font-semibold hover:shadow-lg hover:shadow-sky-500/25 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] flex items-center justify-center gap-2"
+            className="flex-1 py-3 px-3 text-sm rounded-xl bg-sky-500 text-white font-semibold hover:bg-sky-600 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] flex items-center justify-center gap-2"
           >
             <Zap className="w-5 h-5" />
             {t("product.buy_now")}

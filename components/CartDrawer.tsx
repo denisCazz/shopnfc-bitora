@@ -82,7 +82,7 @@ export default function CartDrawer() {
             <p className="text-sm text-muted mb-6">{t("cart.empty.cta")}</p>
             <button
               onClick={closeCart}
-              className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-sky-600 text-white text-sm font-semibold hover:shadow-lg hover:shadow-sky-500/25 transition-all"
+              className="px-6 py-2.5 rounded-xl bg-sky-500 text-white text-sm font-semibold hover:bg-sky-600 transition-all"
             >
               {t("cart.continue")}
             </button>
@@ -252,7 +252,7 @@ export default function CartDrawer() {
               <Link
                 href="/checkout"
                 onClick={closeCart}
-                className="w-full py-3 px-6 rounded-xl bg-gradient-to-r from-sky-400 to-sky-600 text-white font-semibold hover:shadow-lg hover:shadow-sky-500/25 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 block text-center"
+                className="w-full py-3 px-6 rounded-xl bg-sky-500 text-white font-semibold hover:bg-sky-600 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 block text-center"
               >
                 {t("cart.checkout")}
               </Link>
