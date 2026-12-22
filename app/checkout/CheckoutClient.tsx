@@ -42,6 +42,7 @@ import {
   qualifiesForFreeShipping,
 } from "@/lib/volume-pricing";
 import type { ShippingZone } from "@/lib/shipping";
+import { SITE } from "@/lib/site";
 import { savePendingPurchase, trackEvent } from "@/lib/analytics";
 import type { DiscountType } from "@/lib/types";
 
@@ -1232,11 +1233,11 @@ export default function CheckoutClient() {
                     {paymentMethod === "bank_transfer" && (
                       <div className="mt-2.5 p-3 rounded-lg bg-amber-50/90 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 text-xs text-amber-950 dark:text-amber-100 space-y-0.5">
                         <p>
-                          <strong>Intestatario:</strong> Bitora di Denis Cazzulo
+                          <strong>Intestatario:</strong> {SITE.bankHolder}
                         </p>
                         <p>
                           <strong>IBAN:</strong>{" "}
-                          <span className="font-mono font-semibold">IT76S0708461620000000920491</span>
+                          <span className="font-mono font-semibold">{SITE.iban}</span>
                         </p>
                         <p className="text-[11px] opacity-85 pt-0.5">
                           Dopo la conferma potrai caricare la contabile direttamente online.

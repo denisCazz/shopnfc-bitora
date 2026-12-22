@@ -17,6 +17,7 @@ import {
   Sparkles,
   CheckCircle2,
   Building2,
+  Share2,
 } from "lucide-react";
 import { roundMoney } from "@/lib/pricing";
 import { computeDiscountAmount } from "@/lib/discount";
@@ -251,7 +252,7 @@ export default function PreventiviAdminClient({
 
   // Extra quote notes & terms
   const [deliveryEstimate, setDeliveryEstimate] = useState(
-    "5–7 giorni lavorativi da approvazione grafica"
+    "14–21 giorni dal pagamento, salvo disponibilità dei materiali (avvisiamo prima di ordinare)"
   );
   const [paymentTerms, setPaymentTerms] = useState(
     "Bonifico bancario / Carta di credito (Stripe)"
@@ -262,6 +263,7 @@ export default function PreventiviAdminClient({
   const [logoDataUrl, setLogoDataUrl] = useState<string | null>(null);
   const [generating, setGenerating] = useState(false);
   const [generatedSuccess, setGeneratedSuccess] = useState(false);
+  const [pendingShare, setPendingShare] = useState<ShareData | null>(null);
   const [pdfError, setPdfError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -632,7 +634,7 @@ export default function PreventiviAdminClient({
     };
   }
 
-  async function handleDownloadPdf(mode: "download" | "preview") {
+  async function handleDownloadPdf(mode: "download" | "preview" | "share") {
     setGenerating(true);
     setGeneratedSuccess(false);
     setPdfError(null);
@@ -649,7 +651,49 @@ export default function PreventiviAdminClient({
       safeCustomer ? `_${safeCustomer}` : ""
     }.pdf`;
 
-    function triggerBlobAction(blob: Blob) {
+    function downloadBlob(blob: Blob) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    }
+
+    async function triggerBlobAction(blob: Blob) {
+      if (mode === "share") {
+        // Condivide il file PDF vero e proprio (WhatsApp, Mail, AirDrop...),
+        // non un link blob: che fuori da questo browser non si apre.
+        const file = new File([blob], fileName, { type: "application/pdf" });
+        const shareData: ShareData = {
+          files: [file],
+          title: `Preventivo ${payload.quoteNumber}`,
+          text: `Ecco il preventivo ${payload.quoteNumber} di ${SITE.name}.`,
+        };
+        if (typeof navigator !== "undefined" && navigator.canShare?.(shareData)) {
+          try {
+            await navigator.share(shareData);
+          } catch (err) {
+            // L'utente ha chiuso il pannello di condivisione: non è un errore.
+            if (err instanceof DOMException && err.name === "AbortError") return;
+            // Safari blocca la condivisione se la generazione ha richiesto troppo:
+            // teniamo il file pronto e chiediamo un secondo tocco.
+            if (err instanceof DOMException && err.name === "NotAllowedError") {
+              setPendingShare(shareData);
+              return;
+            }
+            throw err;
+          }
+        } else {
+          downloadBlob(blob);
+          setPdfError(
+            "Questo browser non condivide file direttamente: il PDF è stato scaricato, allegalo da lì."
+          );
+        }
+        return;
+      }
       const url = URL.createObjectURL(blob);
       if (mode === "preview") {
         const win = window.open(url, "_blank");
@@ -683,7 +727,7 @@ export default function PreventiviAdminClient({
       if (res.ok) {
         const rawBlob = await res.blob();
         const pdfBlob = new Blob([rawBlob], { type: "application/pdf" });
-        triggerBlobAction(pdfBlob);
+        await triggerBlobAction(pdfBlob);
         setGeneratedSuccess(true);
         setTimeout(() => setGeneratedSuccess(false), 3500);
         return;
@@ -698,7 +742,7 @@ export default function PreventiviAdminClient({
       const doc = buildQuotePdfDocument({ ...payload, logoDataUrl: currentLogo });
       const arrayBuffer = doc.output("arraybuffer");
       const pdfBlob = new Blob([arrayBuffer], { type: "application/pdf" });
-      triggerBlobAction(pdfBlob);
+      await triggerBlobAction(pdfBlob);
       setGeneratedSuccess(true);
       setTimeout(() => setGeneratedSuccess(false), 3500);
     } catch (err) {
@@ -765,6 +809,15 @@ export default function PreventiviAdminClient({
           <button
             type="button"
             disabled={generating}
+            onClick={() => handleDownloadPdf("share")}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-emerald-500/60 bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 text-sm font-semibold hover:bg-emerald-100/80 transition disabled:opacity-50"
+          >
+            <Share2 className="w-4 h-4" />
+            Condividi PDF
+          </button>
+          <button
+            type="button"
+            disabled={generating}
             onClick={() => handleDownloadPdf("download")}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-sky-600 text-white text-sm font-semibold shadow hover:shadow-lg hover:shadow-sky-500/25 transition-all disabled:opacity-50"
           >
@@ -774,10 +827,32 @@ export default function PreventiviAdminClient({
         </div>
       </div>
 
+      {pendingShare && (
+        <div className="flex flex-wrap items-center gap-3 px-4 py-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-sm font-medium">
+          <span>Il PDF è pronto.</span>
+          <button
+            type="button"
+            onClick={async () => {
+              const data = pendingShare;
+              setPendingShare(null);
+              try {
+                await navigator.share(data);
+              } catch {
+                /* chiuso dall'utente */
+              }
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition"
+          >
+            <Share2 className="w-3.5 h-3.5" />
+            Tocca per condividere
+          </button>
+        </div>
+      )}
+
       {generatedSuccess && (
         <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-sm font-medium">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
-          Preventivo PDF generato e scaricato con successo!
+          Preventivo PDF generato con successo!
         </div>
       )}
 
@@ -1798,6 +1873,15 @@ export default function PreventiviAdminClient({
               </div>
 
               {/* Action buttons inside preview card */}
+              <button
+                type="button"
+                disabled={generating}
+                onClick={() => handleDownloadPdf("share")}
+                className="w-full py-2.5 px-3 rounded-xl bg-emerald-600 text-white font-semibold text-xs hover:bg-emerald-700 transition flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-50"
+              >
+                <Share2 className="w-4 h-4" />
+                Condividi PDF (WhatsApp, email...)
+              </button>
               <div className="grid grid-cols-2 gap-2.5 pt-2">
                 <button
                   type="button"
