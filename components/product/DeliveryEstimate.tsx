@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Truck } from "lucide-react";
+import { CalendarCheck, Truck } from "lucide-react";
 import { useLocale } from "@/lib/locale-context";
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/volume-pricing";
 
@@ -44,17 +44,21 @@ export default function DeliveryEstimate({
   if (!inStock) return null;
 
   return (
-    <div className="flex items-start gap-2.5 rounded-xl border border-emerald-200/70 bg-emerald-50/60 px-3 py-2.5 text-sm dark:border-emerald-900/50 dark:bg-emerald-950/20">
-      <Truck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-      <p className="leading-snug text-foreground">
-        Ordina oggi: spedizione prevista entro{" "}
-        <strong className="text-emerald-700 dark:text-emerald-300">{label ?? "7 giorni lavorativi"}</strong>
-        <span className="block text-xs text-foreground">
-          Spedizione in Italia da {formatPrice(shippingFrom)},{" "}
-          <strong>gratis da {formatPrice(FREE_SHIPPING_THRESHOLD)}</strong> (escluse isole e Calabria).
+    <ul className="space-y-1.5 text-sm leading-snug text-foreground">
+      <li className="flex items-start gap-2.5">
+        <CalendarCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+        <span>
+          Spedizione prevista entro <strong>{label ?? "7 giorni lavorativi"}</strong>
+          <span className="block text-xs text-muted">Stima, soggetta a disponibilità. Ti confermiamo la data dopo l&apos;ordine.</span>
         </span>
-        <span className="block text-xs text-muted">Stima, soggetta a disponibilità. Ti confermiamo la data dopo l&apos;ordine.</span>
-      </p>
-    </div>
+      </li>
+      <li className="flex items-start gap-2.5">
+        <Truck className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+        <span>
+          Spedizione in Italia da {formatPrice(shippingFrom)}, <strong>gratis da {formatPrice(FREE_SHIPPING_THRESHOLD)}</strong>
+          <span className="block text-xs text-muted">Escluse isole e Calabria.</span>
+        </span>
+      </li>
+    </ul>
   );
 }

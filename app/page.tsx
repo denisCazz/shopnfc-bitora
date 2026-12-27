@@ -7,6 +7,8 @@ import { chips, productChips } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { buildPageMetadata, organizationJsonLd, websiteJsonLd } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
+import { getPrintConfig } from "@/lib/print-options-server";
+import { getItalyShippingFrom } from "@/lib/shipping";
 
 export const revalidate = 300;
 
@@ -19,12 +21,14 @@ export const metadata = buildPageMetadata({
 
 export default async function HomePage() {
   const db = getDb();
-  const [{ products: dbProducts }, dbCategories, user, dbChips, dbProductChips] = await Promise.all([
+  const [{ products: dbProducts }, dbCategories, user, dbChips, dbProductChips, printConfig, shippingFrom] = await Promise.all([
     getProducts(),
     getCategories(),
     getUser(),
     db.select({ id: chips.id, nameIt: chips.nameIt, nameEn: chips.nameEn, nameFr: chips.nameFr, nameEs: chips.nameEs }).from(chips).where(eq(chips.active, true)),
     db.select({ productId: productChips.productId, chipId: productChips.chipId }).from(productChips),
+    getPrintConfig(),
+    getItalyShippingFrom(),
   ]);
 
   const productChipMap: Record<number, number[]> = {};
@@ -86,7 +90,7 @@ export default async function HomePage() {
   return (
     <>
       <JsonLd data={[organizationJsonLd(), websiteJsonLd()]} />
-      <HomeClient products={products} categories={categories} user={user} chips={chipList} />
+      <HomeClient products={products} categories={categories} user={user} chips={chipList} printPrices={printConfig.prices} shippingFrom={shippingFrom} />
     </>
   );
 }

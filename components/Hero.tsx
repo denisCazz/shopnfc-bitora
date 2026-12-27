@@ -12,9 +12,22 @@ import { useUser } from "@/lib/user-context";
 import { minQuantityForProduct } from "@/lib/min-quantity";
 import type { Locale } from "@/lib/i18n";
 import { SITE } from "@/lib/site";
+import { productNeedsPrintOption } from "@/lib/print-options";
+import { PREVIEW_NAME_MAX, setPreviewName, usePreviewName } from "@/lib/preview-name";
+import PrintedCard from "@/components/product/PrintedCard";
 
-function PhoneScreen({ use, locale }: { use: TapUse; locale: Locale }) {
-  const { kind, heading, detail, action } = use.screen;
+const NAME_TEXT: Record<Locale, { label: string; placeholder: string; sample: string }> = {
+  it: { label: "Scrivi il nome della tua attività e guardalo stampato", placeholder: "Es. Bar Centrale", sample: "Il tuo nome" },
+  en: { label: "Type your business name and see it printed", placeholder: "E.g. Central Bar", sample: "Your name" },
+  fr: { label: "Écrivez le nom de votre activité et voyez-le imprimé", placeholder: "Ex. Bar Central", sample: "Votre nom" },
+  es: { label: "Escribe el nombre de tu negocio y míralo impreso", placeholder: "Ej. Bar Central", sample: "Tu nombre" },
+};
+
+function PhoneScreen({ use, locale, name }: { use: TapUse; locale: Locale; name: string }) {
+  const { kind, action } = use.screen;
+  // Il nome scritto dal cliente prende il posto del testo d'esempio dove ha senso
+  const heading = kind === "brand" && name ? name : use.screen.heading[locale];
+  const detail = (kind === "stars" || kind === "contact") && name ? name : use.screen.detail[locale];
   return (
     <div className="tap-screen flex h-full flex-col items-center justify-center px-4 pb-4 pt-9 text-center text-ink">
       {kind === "stars" ? (
@@ -31,8 +44,8 @@ function PhoneScreen({ use, locale }: { use: TapUse; locale: Locale }) {
           {kind === "brand" && <span className="font-display text-sm font-extrabold">Logo</span>}
         </span>
       )}
-      <p className="mt-5 font-display text-xl font-extrabold lg:text-2xl leading-tight">{heading[locale]}</p>
-      <p className="mt-1.5 text-sm text-ink/75">{detail[locale]}</p>
+      <p className="mt-5 font-display text-xl font-extrabold lg:text-2xl leading-tight [overflow-wrap:anywhere]">{heading}</p>
+      <p className="mt-1.5 text-sm text-ink/75 [overflow-wrap:anywhere]">{detail}</p>
       <span className="mt-7 w-full rounded-full bg-sky-500 px-2 py-3 text-xs lg:text-sm font-bold text-white">{action[locale]}</span>
     </div>
   );
@@ -51,16 +64,44 @@ export default function Hero({ products }: { products: Product[] }) {
   });
   const current = uses[active] ?? uses[0];
   const labels = TAP_LABELS[locale];
+  const typedName = usePreviewName();
+  const name = typedName.trim();
+  const nameText = NAME_TEXT[locale];
+  const isPrintable = (i: number) => productNeedsPrintOption({ categorySlug: uses[i]?.product.categorySlug ?? "" });
+  const showsCard = isPrintable(uses[active] ? active : 0);
+
+  function handleName(value: string) {
+    setPreviewName(value);
+    if (showsCard) return;
+    const cardUse = uses.findIndex((_, i) => isPrintable(i));
+    if (cardUse >= 0) setActive(cardUse);
+  }
 
   return (
     <section className="bg-signal text-ink">
-      <div className="mx-auto grid max-w-[1200px] gap-x-10 px-5 pt-9 md:px-8 md:pt-12 lg:grid-cols-[1.05fr_0.95fr]">
+      <div className="mx-auto grid max-w-[1200px] gap-x-10 px-5 pt-9 md:px-8 md:pt-12 lg:grid-cols-2">
         <div className="self-center lg:pb-10">
-          <h1 className="max-w-[15ch] text-[clamp(2.35rem,5.2vw,4.1rem)] font-extrabold leading-[0.98] tracking-[-0.025em]">
+          <h1 className="max-w-[15ch] text-[clamp(2.35rem,4.8vw,3.75rem)] font-extrabold leading-[0.98] tracking-[-0.025em]">
             {t("hero2.title")}
           </h1>
           <p className="mt-5 max-w-[46ch] text-base leading-relaxed md:text-lg">{t("hero2.subtitle")}</p>
-          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <div className="mt-6 max-w-[30rem]">
+            <label htmlFor="hero-name" className="block text-sm font-bold">
+              {nameText.label}
+            </label>
+            <input
+              id="hero-name"
+              type="text"
+              value={typedName}
+              maxLength={PREVIEW_NAME_MAX}
+              placeholder={nameText.placeholder}
+              autoComplete="organization"
+              data-umami-event="hero_name_focus"
+              onChange={(e) => handleName(e.target.value)}
+              className="mt-2 w-full rounded-xl border-2 border-ink bg-white px-4 py-3 text-base font-semibold text-ink placeholder:font-normal placeholder:text-slate-500"
+            />
+          </div>
+          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
             <a
               href="#prodotti"
               data-umami-event="hero_shop"
@@ -85,22 +126,28 @@ export default function Hero({ products }: { products: Product[] }) {
         </div>
 
         {current && (
-          <div key={current.use.id} aria-hidden className="relative mx-auto mt-8 h-[300px] w-full max-w-[500px] overflow-hidden sm:h-[380px] lg:mt-0 lg:h-[440px]">
-            {/* Il tag: disco bianco con le spire dell'antenna */}
-            <div className="absolute left-0 top-1/2 aspect-square w-[62%] -translate-y-1/2">
+          <div key={current.use.id} aria-hidden className="relative mx-auto mt-8 h-[290px] w-full max-w-[560px] overflow-hidden sm:h-[380px] lg:mt-0 lg:h-[540px] lg:self-end">
+            {/* Il tag: disco bianco con le spire dell'antenna, oppure la tessera stampata */}
+            <div className={`absolute top-1/2 aspect-square -translate-y-1/2 ${showsCard ? "left-[5%] w-[58%]" : "left-0 w-[58%]"}`}>
               <span className="tap-ring absolute inset-0 rounded-full border-2 border-ink/70" />
               <span className="tap-ring absolute inset-[4%] rounded-full border-2 border-ink/50 [animation-delay:70ms]" />
               <span className="tap-ring absolute inset-[8%] rounded-full border-2 border-ink/30 [animation-delay:140ms]" />
-              <span className="absolute inset-[12%] overflow-hidden rounded-full bg-white">
-                {current.product.image && (
-                  <Image src={current.product.image} alt="" fill priority sizes="300px" className="object-cover" />
-                )}
-              </span>
+              {showsCard ? (
+                <span className="absolute left-[-5%] top-1/2 block w-[116%] -translate-y-1/2 -rotate-6">
+                  <PrintedCard name={name || nameText.sample} slug={current.product.slug} />
+                </span>
+              ) : (
+                <span className="absolute inset-[12%] overflow-hidden rounded-full bg-white">
+                  {current.product.image && (
+                    <Image src={current.product.image} alt="" fill priority sizes="300px" className="object-cover" />
+                  )}
+                </span>
+              )}
             </div>
-            <div className="tap-phone absolute bottom-0 right-[3%] top-[7%] w-[176px] rounded-t-[32px] bg-ink px-[7px] pt-[7px] sm:w-[200px] lg:w-[220px]">
+            <div className="tap-phone absolute bottom-0 right-0 top-[7%] w-[150px] rounded-t-[32px] bg-ink px-[7px] pt-[7px] sm:w-[200px]">
               <div className="relative h-full overflow-hidden rounded-t-[26px] bg-white">
                 <span className="absolute left-1/2 top-3 h-4 w-14 -translate-x-1/2 rounded-full bg-ink" />
-                <PhoneScreen use={current.use} locale={locale} />
+                <PhoneScreen use={current.use} locale={locale} name={name} />
               </div>
             </div>
           </div>

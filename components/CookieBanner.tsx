@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { Cookie, X } from "lucide-react";
 import { useLocale } from "@/lib/locale-context";
 
 export default function CookieBanner() {
@@ -38,49 +37,31 @@ export default function CookieBanner() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 40 }}
           transition={{ type: "spring", damping: 25, stiffness: 300 }}
-          className="fixed bottom-0 left-0 right-0 z-50 p-4"
+          role="region"
+          aria-label="Cookie"
+          className="fixed inset-x-3 bottom-3 z-50 rounded-2xl border border-border bg-surface p-4 shadow-xl sm:left-5 sm:right-auto sm:bottom-5 sm:max-w-sm"
         >
-          <div className="max-w-2xl mx-auto bg-surface border border-border rounded-2xl p-5 shadow-xl">
-            <div className="flex items-start gap-4">
-              <div className="hidden sm:flex w-10 h-10 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-100 dark:border-sky-800 items-center justify-center shrink-0 mt-0.5">
-                <Cookie className="w-5 h-5 text-accent" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm text-foreground leading-relaxed mb-1">
-                  {t("cookie.message")}
-                </p>
-                <p className="text-xs text-muted leading-relaxed">
-                  {t("cookie.details")}{" "}
-                  <Link
-                    href="/cookie-policy"
-                    className="text-accent hover:underline underline-offset-2"
-                  >
-                    {t("cookie.more_info")}
-                  </Link>
-                </p>
-              </div>
+          <p className="text-sm leading-snug text-foreground">
+            {t("cookie.message")}{" "}
+            <Link href="/cookie-policy" className="whitespace-nowrap text-accent underline underline-offset-2">
+              {t("cookie.more_info")}
+            </Link>
+          </p>
+          {/* Accetta e rifiuta con lo stesso peso visivo */}
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            {[
+              { label: t("cookie.reject"), onClick: reject },
+              { label: t("cookie.accept"), onClick: accept },
+            ].map((b) => (
               <button
-                onClick={reject}
-                className="shrink-0 p-1.5 rounded-lg hover:bg-surface-hover transition-colors hidden sm:block"
-                aria-label={t("sidebar.close")}
+                key={b.label}
+                type="button"
+                onClick={b.onClick}
+                className="rounded-full border-2 border-foreground px-4 py-2 text-sm font-bold text-foreground transition-colors hover:bg-surface-hover"
               >
-                <X className="w-4 h-4 text-muted hover:text-foreground transition-colors" />
+                {b.label}
               </button>
-            </div>
-              <div className="flex gap-3 mt-4 sm:ml-14 flex-wrap">
-              <button
-                onClick={accept}
-                className="px-5 py-2 rounded-xl bg-sky-500 text-white text-sm font-semibold hover:bg-sky-600 transition-all duration-200"
-              >
-                {t("cookie.accept")}
-              </button>
-              <button
-                onClick={reject}
-                className="px-5 py-2 rounded-xl border border-border text-sm font-semibold text-foreground hover:bg-surface-hover transition-all duration-200"
-              >
-                {t("cookie.reject")}
-              </button>
-            </div>
+            ))}
           </div>
         </motion.div>
       )}

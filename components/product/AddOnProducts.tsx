@@ -58,27 +58,27 @@ export default function AddOnProducts({ products }: { products: AddOnProduct[] }
           return (
             <div
               key={p.id}
-              className="flex flex-col overflow-hidden rounded-2xl border border-border bg-surface transition hover:border-accent/30 hover:shadow-lg hover:shadow-sky-500/10"
+              className="flex flex-col"
             >
               <Link href={`/products/${p.slug}`} className="group">
-                <div className="relative aspect-[4/3] bg-white">
+                <div className="relative aspect-square overflow-hidden rounded-2xl bg-photo">
                   {p.image ? (
-                    <Image src={p.image} alt={name} fill sizes="(max-width: 1024px) 50vw, 25vw" className="object-contain p-4" />
+                    <Image src={p.image} alt={name} fill sizes="(max-width: 1024px) 50vw, 25vw" className="object-cover mix-blend-multiply" />
                   ) : null}
                 </div>
-                <div className="px-3 pt-3">
-                  <h3 className="line-clamp-2 text-sm font-medium text-foreground group-hover:text-accent">{name}</h3>
-                  <p className="mt-1 text-sm font-bold text-accent tabular-nums">
+                <div className="pt-3">
+                  <h3 className="line-clamp-2 text-base font-semibold leading-snug text-foreground group-hover:text-accent">{name}</h3>
+                  <p className="mt-1 font-display text-xl font-bold text-foreground tabular-nums">
                     {formatCatalogPrice(unit)}
-                    {minQ > 1 && <span className="ml-1 text-xs font-normal text-muted">/pz · min. {minQ}</span>}
+                    {minQ > 1 && <span className="ml-1 font-sans text-xs font-normal text-muted">/pz · min. {minQ}</span>}
                   </p>
                 </div>
               </Link>
-              <div className="mt-auto p-3">
+              <div className="mt-auto pt-3">
                 {needsConfig || outOfStock ? (
                   <Link
                     href={`/products/${p.slug}`}
-                    className="flex w-full items-center justify-center rounded-xl border border-border px-3 py-2 text-xs font-semibold text-foreground hover:border-accent/40"
+                    className="flex w-full items-center justify-center rounded-full border border-border px-3 py-2.5 text-sm font-semibold text-foreground hover:border-border-hover"
                   >
                     {outOfStock ? "Vedi disponibilità" : "Configura"}
                   </Link>
@@ -95,10 +95,10 @@ export default function AddOnProducts({ products }: { products: AddOnProduct[] }
                       setAdded(p.id);
                       setTimeout(() => setAdded((cur) => (cur === p.id ? null : cur)), 1600);
                     }}
-                    className={`flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition ${
+                    className={`flex w-full items-center justify-center gap-1.5 rounded-full px-3 py-2.5 text-sm font-bold transition-colors ${
                       isAdded
                         ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300"
-                        : "bg-accent text-accent-foreground hover:bg-accent-hover"
+                        : "bg-accent-soft text-accent hover:bg-accent hover:text-accent-foreground"
                     }`}
                   >
                     {isAdded ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}

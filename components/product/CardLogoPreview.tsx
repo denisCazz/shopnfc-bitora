@@ -5,14 +5,16 @@ import { Upload } from "lucide-react";
 import { useLocale } from "@/lib/locale-context";
 import type { Locale } from "@/lib/i18n";
 import type { PrintOption } from "@/lib/print-options";
+import { PREVIEW_NAME_MAX, setPreviewName, usePreviewName } from "@/lib/preview-name";
+import PrintedCard, { cardSurface } from "@/components/product/PrintedCard";
 
 const ACCEPT = ["image/png", "image/jpeg", "image/webp", "image/svg+xml"];
 const MAX_BYTES = 10 * 1024 * 1024;
 
-const TEXT: Record<Locale, Record<"title" | "intro" | "upload" | "replace" | "remove" | "size" | "drag" | "privacy" | "choose" | "badFile" | "logo", string>> = {
+const TEXT: Record<Locale, Record<"title" | "intro" | "upload" | "replace" | "remove" | "size" | "drag" | "privacy" | "choose" | "badFile" | "logo" | "name" | "sample", string>> = {
   it: {
     title: "Prova il tuo logo sulla tessera",
-    intro: "Carica un'immagine e guarda subito l'effetto.",
+    intro: "Scrivi il nome o carica il logo e guarda subito l'effetto.",
     upload: "Carica il logo",
     replace: "Cambia",
     remove: "Togli",
@@ -22,10 +24,12 @@ const TEXT: Record<Locale, Record<"title" | "intro" | "upload" | "replace" | "re
     choose: "Ti piace? Scegli qui sotto come stamparlo.",
     badFile: "Usa un'immagine PNG, JPG, WebP o SVG fino a 10 MB.",
     logo: "Il tuo logo",
+    name: "Nome dell'attività",
+    sample: "Il tuo nome",
   },
   en: {
     title: "Try your logo on the card",
-    intro: "Upload an image and see how it looks.",
+    intro: "Type your name or upload your logo and see how it looks.",
     upload: "Upload logo",
     replace: "Change",
     remove: "Remove",
@@ -35,10 +39,12 @@ const TEXT: Record<Locale, Record<"title" | "intro" | "upload" | "replace" | "re
     choose: "Like it? Choose how to print it below.",
     badFile: "Use a PNG, JPG, WebP or SVG image up to 10 MB.",
     logo: "Your logo",
+    name: "Business name",
+    sample: "Your name",
   },
   fr: {
     title: "Essayez votre logo sur la carte",
-    intro: "Importez une image et voyez le résultat.",
+    intro: "Écrivez le nom ou importez le logo et voyez le résultat.",
     upload: "Importer le logo",
     replace: "Changer",
     remove: "Retirer",
@@ -48,10 +54,12 @@ const TEXT: Record<Locale, Record<"title" | "intro" | "upload" | "replace" | "re
     choose: "Ça vous plaît ? Choisissez l'impression ci-dessous.",
     badFile: "Utilisez une image PNG, JPG, WebP ou SVG de 10 Mo maximum.",
     logo: "Votre logo",
+    name: "Nom de l'activité",
+    sample: "Votre nom",
   },
   es: {
     title: "Prueba tu logo en la tarjeta",
-    intro: "Sube una imagen y mira cómo queda.",
+    intro: "Escribe el nombre o sube el logo y mira cómo queda.",
     upload: "Subir logo",
     replace: "Cambiar",
     remove: "Quitar",
@@ -61,19 +69,10 @@ const TEXT: Record<Locale, Record<"title" | "intro" | "upload" | "replace" | "re
     choose: "¿Te gusta? Elige abajo cómo imprimirlo.",
     badFile: "Usa una imagen PNG, JPG, WebP o SVG de hasta 10 MB.",
     logo: "Tu logo",
+    name: "Nombre del negocio",
+    sample: "Tu nombre",
   },
 };
-
-function cardSurface(slug: string): React.CSSProperties {
-  if (slug.includes("bambu")) {
-    return {
-      backgroundColor: "#d9a55f",
-      backgroundImage:
-        "repeating-linear-gradient(2deg, rgba(120,72,20,.16) 0 1px, transparent 1px 7px), repeating-linear-gradient(1deg, rgba(255,235,200,.22) 0 2px, transparent 2px 19px)",
-    };
-  }
-  return { backgroundColor: slug.includes("bio") ? "#f1ecdf" : "#ffffff" };
-}
 
 const clamp = (n: number) => Math.min(92, Math.max(8, n));
 
@@ -87,6 +86,8 @@ export default function CardLogoPreview({ slug, printOption }: { slug: string; p
   const [size, setSize] = useState(45);
   const [pos, setPos] = useState({ x: 50, y: 50 });
   const [error, setError] = useState(false);
+  const typedName = usePreviewName();
+  const name = typedName.trim();
 
   useEffect(() => {
     if (!src) return;
@@ -117,10 +118,29 @@ export default function CardLogoPreview({ slug, printOption }: { slug: string; p
     setPos((p) => ({ x: clamp(p.x + step[0]), y: clamp(p.y + step[1]) }));
   }
 
+  const uploadButton = (
+    <button
+      type="button"
+      onClick={() => inputRef.current?.click()}
+      data-umami-event="logo_preview_upload"
+      className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-ink px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-slate-800"
+    >
+      <Upload className="h-4 w-4" />
+      {text.upload}
+    </button>
+  );
+
   return (
-    <div className="rounded-xl bg-signal p-4 text-ink">
+    <div
+      className="rounded-xl bg-signal p-4 text-ink"
+      onDragOver={(e) => e.preventDefault()}
+      onDrop={(e) => {
+        e.preventDefault();
+        pick(e.dataTransfer.files?.[0]);
+      }}
+    >
       <p className="font-display text-lg font-bold leading-tight">{text.title}</p>
-      {!src && <p className="mt-0.5 text-sm">{text.intro}</p>}
+      {!src && !name && <p className="mt-0.5 text-sm">{text.intro}</p>}
 
       <input
         ref={inputRef}
@@ -133,18 +153,13 @@ export default function CardLogoPreview({ slug, printOption }: { slug: string; p
         }}
       />
 
-      <div
-        ref={cardRef}
-        onDragOver={(e) => e.preventDefault()}
-        onDrop={(e) => {
-          e.preventDefault();
-          pick(e.dataTransfer.files?.[0]);
-        }}
-        className="relative mt-3 aspect-[85.6/54] w-full overflow-hidden rounded-[4%/6.3%] shadow-[0_6px_16px_rgba(22,32,58,0.25)]"
-        style={cardSurface(slug)}
-      >
-        {src ? (
-          // eslint-disable-next-line @next/next/no-img-element
+      {src ? (
+        <div
+          ref={cardRef}
+          className="relative mt-3 aspect-[85.6/54] w-full overflow-hidden rounded-[4%/6.3%] shadow-[0_6px_16px_rgba(22,32,58,0.25)]"
+          style={cardSurface(slug)}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={src}
             alt={text.logo}
@@ -165,20 +180,32 @@ export default function CardLogoPreview({ slug, printOption }: { slug: string; p
               filter: printOption === "black" ? "grayscale(1) contrast(1.6)" : undefined,
             }}
           />
-        ) : (
-          <button
-            type="button"
-            onClick={() => inputRef.current?.click()}
-            data-umami-event="logo_preview_upload"
-            className="absolute inset-0 flex items-center justify-center"
-          >
-            <span className="inline-flex items-center gap-2 rounded-full bg-sky-500 px-5 py-2.5 text-sm font-bold text-white">
-              <Upload className="h-4 w-4" />
-              {text.upload}
-            </span>
-          </button>
-        )}
-      </div>
+        </div>
+      ) : (
+        <>
+          {name && (
+            <div aria-hidden className={`mt-3 ${printOption === "black" ? "contrast-[1.6] grayscale" : ""}`}>
+              <PrintedCard name={name} slug={slug} />
+            </div>
+          )}
+          <div className="mt-3 flex flex-wrap items-end gap-2.5">
+            <label className="min-w-0 flex-1 basis-40 text-sm font-semibold">
+              {text.name}
+              <input
+                type="text"
+                value={typedName}
+                maxLength={PREVIEW_NAME_MAX}
+                placeholder={text.sample}
+                autoComplete="organization"
+                onChange={(e) => setPreviewName(e.target.value)}
+                className="mt-1 w-full rounded-xl border-2 border-ink bg-white px-3 py-2 text-base font-semibold placeholder:font-normal placeholder:text-slate-500"
+              />
+            </label>
+            {uploadButton}
+          </div>
+          {name && printOption === "none" && <p className="mt-3 text-sm font-bold">{text.choose}</p>}
+        </>
+      )}
 
       {src && (
         <>

@@ -37,7 +37,7 @@ export default function ProductImageCarousel({
       <div className="space-y-3">
         {/* Main image */}
         <div
-          className="relative aspect-square bg-photo rounded-3xl overflow-hidden cursor-zoom-in group"
+          className="relative aspect-[4/3] sm:aspect-square bg-photo rounded-3xl overflow-hidden cursor-zoom-in group"
           onClick={() => setLightbox(true)}
         >
           <Image
