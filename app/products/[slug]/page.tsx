@@ -16,6 +16,7 @@ import { productNeedsBoardProgrammingOption } from "@/lib/product-board-options"
 import { productNeedsPrintOption } from "@/lib/print-options";
 import { getPrintConfig } from "@/lib/print-options-server";
 import { getItalyShippingFrom } from "@/lib/shipping";
+import { minQuantityForProduct } from "@/lib/min-quantity";
 import PriceDisplay from "@/components/PriceDisplay";
 import ProductVatLabel from "@/components/ProductVatLabel";
 import TranslatedText from "@/components/TranslatedText";
@@ -30,6 +31,8 @@ import BuyBoxTrust from "@/components/product/BuyBoxTrust";
 import MobileBuyBar from "@/components/product/MobileBuyBar";
 import { getUseCaseForProduct } from "@/lib/use-cases";
 import AddOnProducts from "@/components/product/AddOnProducts";
+import ProductSpecs from "@/components/product/ProductSpecs";
+import ShopFaq from "@/components/ShopFaq";
 
 export async function generateStaticParams() {
   const db = getDb();
@@ -72,7 +75,7 @@ export default async function ProductDetailPage({
     getUser(),
     getCategories(),
     getDb()
-      .select({ id: chips.id, nameIt: chips.nameIt, nameEn: chips.nameEn, nameFr: chips.nameFr, nameEs: chips.nameEs, slug: chips.slug })
+      .select({ id: chips.id, nameIt: chips.nameIt, nameEn: chips.nameEn, nameFr: chips.nameFr, nameEs: chips.nameEs, slug: chips.slug, memory: chips.potenza, standard: chips.dimensioni })
       .from(productChips)
       .innerJoin(chips, eq(productChips.chipId, chips.id))
       .where(eq(productChips.productId, product.id)),
@@ -141,7 +144,7 @@ export default async function ProductDetailPage({
                   productName={product.name}
                 />
               ) : (
-                <div className="relative aspect-square bg-photo rounded-2xl border border-border overflow-hidden">
+                <div className="relative aspect-[4/3] sm:aspect-square bg-photo rounded-2xl border border-border overflow-hidden">
                   {product.image ? (
                     <Image
                       src={product.image}
@@ -173,7 +176,7 @@ export default async function ProductDetailPage({
                 <div>
                   <Link
                     href={`/categories/${product.categorySlug}`}
-                    className="inline-block px-3 py-1 rounded-lg bg-sky-50 dark:bg-sky-950/40 text-accent text-xs font-medium mb-3 hover:underline"
+                    className="mb-2 inline-block text-sm font-semibold text-accent hover:underline"
                   >
                     <TranslatedText k={`cat.${product.categorySlug}`} />
                   </Link>
@@ -186,12 +189,9 @@ export default async function ProductDetailPage({
                       fallback={product.name}
                     />
                   </h1>
-                  {product.sku && product.sku.trim().toLowerCase() !== "null" && product.sku.trim() !== "" && (
-                    <p className="mt-1 text-xs text-muted">SKU: <span className="font-mono">{product.sku.trim()}</span></p>
-                  )}
                 </div>
 
-                <div className="rounded-2xl border border-border bg-surface p-5 space-y-4">
+                <div className="space-y-5 rounded-2xl border border-border bg-surface p-5">
                   <div>
                     <div className="font-display text-4xl font-bold text-foreground tabular-nums">
                       <PriceDisplay price={product.price} />
@@ -243,6 +243,7 @@ export default async function ProductDetailPage({
                       ) : productNeedsPrintOption({ categorySlug: product.categorySlug }) ? (
                         <PrintOptionsCartSection
                           showBuyNow
+                          shippingFrom={shippingCost}
                           printPrices={printConfig.prices}
                           product={{
                             id: product.id,
@@ -263,6 +264,7 @@ export default async function ProductDetailPage({
                       ) : (
                         <AddToCartButton
                           showBuyNow
+                          shippingFrom={shippingCost}
                           product={{
                             id: product.id,
                             name: product.name,
@@ -313,7 +315,7 @@ export default async function ProductDetailPage({
             </aside>
 
             {/* Descrizione */}
-            <div className="lg:col-start-1 lg:row-start-2 space-y-6">
+            <div className="lg:col-start-1 lg:row-start-2 space-y-8">
               <section>
                 <h2 className="mb-3 text-2xl font-bold text-foreground">Descrizione</h2>
                 <p className="text-muted leading-relaxed whitespace-pre-line">
@@ -326,22 +328,13 @@ export default async function ProductDetailPage({
                   />
                 </p>
               </section>
-              {compatibleStoves.length > 0 && (
-                <div className="bg-sky-50/50 dark:bg-sky-950/20 border border-sky-200/60 dark:border-sky-800/40 rounded-xl p-4">
-                  <p className="text-xs font-semibold text-muted mb-2">Chip compatibili</p>
-                  <div className="flex flex-wrap gap-2">
-                    {compatibleStoves.map((s) => (
-                      <Link
-                        key={s.id}
-                        href={`/chip/${s.slug}`}
-                        className="inline-flex items-center px-2.5 py-1 rounded-lg bg-background border border-border text-sm text-foreground hover:border-accent/40 transition-colors"
-                      >
-                        <LocalizedText it={s.nameIt} en={s.nameEn ?? undefined} fr={s.nameFr ?? undefined} es={s.nameEs ?? undefined} fallback={s.nameIt} />
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              )}
+              <ProductSpecs
+                chips={compatibleStoves}
+                sku={product.sku}
+                minQuantity={minQuantityForProduct(product.minQuantity, product)}
+                isCard={product.categorySlug === "tessere-nfc"}
+                programmable={product.categorySlug !== "lettori-nfc"}
+              />
               {useCase && (
                 <Link
                   href={`/soluzioni/${useCase.slug}`}
@@ -357,6 +350,7 @@ export default async function ProductDetailPage({
                   <span className="mt-1 block text-xs text-muted">Immagine illustrativa.</span>
                 </Link>
               )}
+              <ShopFaq shippingFrom={shippingCost} className="pt-4" headingClassName="text-2xl font-bold" />
             </div>
           </div>
 

@@ -1,7 +1,5 @@
 "use client";
 
-import { ShoppingCart, Check, Zap, Cpu, Sparkles } from "lucide-react";
-import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/lib/cart-context";
@@ -11,10 +9,13 @@ import { minQuantityForProduct } from "@/lib/min-quantity";
 import { useCatalogDisplayPrice } from "@/lib/use-catalog-display-price";
 import QuantityStepper from "@/components/QuantityStepper";
 import VolumeTierHint from "@/components/product/VolumeTierHint";
-import { isVolumeEligible, volumeUnitPrice } from "@/lib/volume-pricing";
+import NfcProgrammingChoice, { type NfcMode } from "@/components/product/NfcProgrammingChoice";
+import OrderSummary from "@/components/product/OrderSummary";
+import { freeShippingQuantity, isVolumeEligible, orderBreakdown } from "@/lib/volume-pricing";
 
 export default function AddToCartButton({
   product,
+  shippingFrom,
   showBuyNow = false,
 }: {
   product: {
@@ -33,6 +34,8 @@ export default function AddToCartButton({
     stockQuantity?: number;
     minQuantity?: number;
   };
+  /** Spedizione Italia, IVA inclusa. */
+  shippingFrom: number;
   showBuyNow?: boolean;
 }) {
   const { addItem, openCart } = useCart();
@@ -43,7 +46,7 @@ export default function AddToCartButton({
   const [added, setAdded] = useState(false);
   const minQuantity = minQuantityForProduct(product.minQuantity, product);
   const [quantity, setQuantity] = useState(minQuantity);
-  const [nfcMode, setNfcMode] = useState<"virgin" | "programmed">("virgin");
+  const [nfcMode, setNfcMode] = useState<NfcMode>("virgin");
   const [nfcPayload, setNfcPayload] = useState("");
 
   const outOfStock = product.stockQuantity !== undefined && product.stockQuantity <= 0;
@@ -65,7 +68,8 @@ export default function AddToCartButton({
     : product.price;
 
   const volumeEligible = isVolumeEligible(minQuantity, Boolean(dealerDiscount));
-  const effectiveUnit = volumeEligible ? volumeUnitPrice(finalPrice, quantity) : finalPrice;
+  const rule = { goodsUnit: finalPrice, volumeEligible };
+  const order = orderBreakdown({ ...rule, quantity, shippingFrom });
 
   const maxQuantity =
     product.stockQuantity && product.stockQuantity >= minQuantity
@@ -127,137 +131,53 @@ export default function AddToCartButton({
   }
 
   return (
-    <div className="w-full space-y-3">
-      {!isReaderCategory && (
-        <div className="w-full p-3.5 rounded-xl border border-border bg-surface/70 space-y-2.5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-              <Cpu className="w-3.5 h-3.5 text-accent" />
+    <div className="w-full">
+      <div className="space-y-6 pb-5">
+        {!isReaderCategory && (
+          <section className="space-y-3">
+            <h2 className="flex items-baseline justify-between gap-3 text-lg font-bold text-foreground">
               Programmazione chip NFC
-            </span>
-            <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-              Inclusa nel prezzo
-            </span>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => setNfcMode("virgin")}
-              className={`px-3 py-2 rounded-lg border text-xs font-semibold text-left transition-all ${
-                nfcMode === "virgin"
-                  ? "border-accent bg-sky-50/70 dark:bg-sky-950/30 text-accent"
-                  : "border-border text-muted hover:text-foreground"
-              }`}
-            >
-              <span className="block">Chip vergini</span>
-              <span className="block text-[10px] font-normal opacity-80">Pronti da codificare</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setNfcMode("programmed")}
-              className={`px-3 py-2 rounded-lg border text-xs font-semibold text-left transition-all ${
-                nfcMode === "programmed"
-                  ? "border-accent bg-sky-50/70 dark:bg-sky-950/30 text-accent"
-                  : "border-border text-muted hover:text-foreground"
-              }`}
-            >
-              <span className="block">Già programmati</span>
-              <span className="block text-[10px] font-normal opacity-80">Link, vCard o testo</span>
-            </button>
-          </div>
-          {nfcMode === "programmed" && (
-            <div className="pt-1">
-              <input
-                type="text"
-                value={nfcPayload}
-                onChange={(e) => setNfcPayload(e.target.value)}
-                placeholder="Inserisci link (https://...), vCard o nota (oppure invia CSV dopo l'ordine)"
-                className="w-full px-3 py-2 rounded-lg border border-border bg-background text-xs text-foreground placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent"
-              />
-            </div>
-          )}
-        </div>
-      )}
+              <span className="font-sans text-sm font-semibold text-emerald-700 dark:text-emerald-300">Inclusa nel prezzo</span>
+            </h2>
+            <NfcProgrammingChoice mode={nfcMode} payload={nfcPayload} onMode={setNfcMode} onPayload={setNfcPayload} />
+          </section>
+        )}
 
-      <div className="w-full p-3.5 rounded-xl border border-border bg-surface/70 space-y-2">
-        <QuantityStepper
-          value={quantity}
-          min={minQuantity}
-          max={maxQuantity}
-          onChange={setQuantity}
-          unit="pz"
-          label={t("product.qty_label")}
-        />
-        {volumeEligible && (
-          <VolumeTierHint
-            unitPrice={finalPrice}
-            quantity={quantity}
+        <section className="space-y-3">
+          <h2 className="text-lg font-bold text-foreground">{t("product.qty_label")}</h2>
+          {volumeEligible && (
+            <VolumeTierHint
+              unitPrice={finalPrice}
+              quantity={quantity}
+              min={minQuantity}
+              max={maxQuantity}
+              onSelect={setQuantity}
+              format={formatCatalogPrice}
+            />
+          )}
+          <QuantityStepper
+            value={quantity}
+            min={minQuantity}
             max={maxQuantity}
-            onSelect={setQuantity}
-            format={formatCatalogPrice}
+            onChange={setQuantity}
+            unit="pz"
+            showQuickChips={!volumeEligible}
           />
-        )}
-        <div className="flex items-center justify-between pt-2 border-t border-border/60 text-sm">
-          <span className="text-xs text-muted">
-            Totale per <strong className="text-foreground">{quantity} pz</strong>:
-          </span>
-          <span className="text-base font-bold text-accent tabular-nums">
-            {effectiveUnit < finalPrice && (
-              <span className="mr-1.5 text-xs font-normal text-muted line-through">
-                {formatCatalogPrice(finalPrice * quantity)}
-              </span>
-            )}
-            {formatCatalogPrice(effectiveUnit * quantity)}
-          </span>
-        </div>
+        </section>
       </div>
 
-      {minQuantity >= 10 && (
-        <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-sky-50/60 dark:bg-sky-950/20 border border-sky-200/60 dark:border-sky-800/40 text-xs">
-          <span className="text-muted flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-accent shrink-0" />
-            Non sai quanti pezzi o quale configurazione scegliere?
-          </span>
-          <Link
-            href={`/assistente?prodotto=${encodeURIComponent(product.slug)}`}
-            className="font-semibold text-accent hover:underline shrink-0"
-          >
-            Configura con AI →
-          </Link>
-        </div>
-      )}
-
-      <div className="flex flex-col sm:flex-row gap-3">
-        <button
-          onClick={handleAddToCart}
-          className={`flex-1 py-3 px-3 text-sm rounded-xl border-2 font-semibold transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] flex items-center justify-center gap-2 ${
-            added
-              ? "border-green-500 bg-green-50 dark:bg-green-950/30 text-green-600 dark:text-green-400"
-              : "border-accent text-accent hover:bg-sky-50 dark:hover:bg-sky-950/20"
-          }`}
-        >
-          {added ? (
-            <>
-              <Check className="w-5 h-5" />
-              {t("product.added")}
-            </>
-          ) : (
-            <>
-              <ShoppingCart className="w-5 h-5" />
-              {t("product.add_to_cart")}
-            </>
-          )}
-        </button>
-        {showBuyNow && (
-          <button
-            onClick={handleBuyNow}
-            className="flex-1 py-3 px-3 text-sm rounded-xl bg-sky-500 text-white font-semibold hover:bg-sky-600 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] flex items-center justify-center gap-2"
-          >
-            <Zap className="w-5 h-5" />
-            {t("product.buy_now")}
-          </button>
-        )}
-      </div>
+      <OrderSummary
+        quantity={quantity}
+        unit={order.unit}
+        fullUnit={order.fullUnit}
+        subtotal={order.subtotal}
+        shipping={order.shipping}
+        freeShippingQty={freeShippingQuantity({ ...rule, minQuantity, maxQuantity })}
+        onQuantity={setQuantity}
+        added={added}
+        onAdd={handleAddToCart}
+        onBuyNow={showBuyNow ? handleBuyNow : undefined}
+      />
     </div>
   );
 }
