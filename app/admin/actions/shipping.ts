@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { getDb } from "@/db";
 import { appSettings } from "@/db/schema";
 import { eq, sql } from "drizzle-orm";
@@ -74,6 +75,8 @@ export async function saveShippingSettings(
       });
 
     invalidateShippingConfigCache();
+    // La tariffa compare in home, schede prodotto e "Come acquistare"
+    revalidatePath("/", "layout");
     return { ok: true, message: "Tariffe spedizione salvate" };
   } catch (e) {
     console.error(e);

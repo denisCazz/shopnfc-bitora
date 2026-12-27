@@ -27,9 +27,16 @@ const catalogLinks = [
   { href: "/categories/gadget-nfc", label: "Gadget NFC" },
   { href: "/categories/lettori-nfc", label: "Lettori NFC" },
   { href: "/categories/soluzioni-nfc", label: "Soluzioni NFC" },
+];
+
+const guideLinks = [
+  ...USE_CASES.map((u) => ({ href: `/soluzioni/${u.slug}`, label: u.label })),
   { href: "/tag-nfc", label: "Tag NFC per aziende" },
   { href: "/tag-nfc-personalizzati", label: "Tag NFC personalizzati" },
-  ...USE_CASES.map((u) => ({ href: `/soluzioni/${u.slug}`, label: u.label })),
+];
+
+const helpLinks = [
+  { href: "/preventivo", label: "Chiedi un preventivo" },
   { href: "/assistente", label: "Assistente AI Carrello" },
   { href: "/tracking", label: "Traccia il tuo ordine" },
   { href: "/assistenza", label: "Assistenza" },
@@ -41,7 +48,7 @@ export default function Footer() {
   return (
     <footer id="contatti" className="bg-ink text-slate-100">
       <div className="max-w-[1200px] mx-auto px-5 md:px-8 py-14 lg:py-16">
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-10">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1.3fr_1fr_1.35fr_1fr_1.15fr] lg:gap-10">
           <div className="col-span-2 lg:col-span-1 flex flex-col items-start">
             <Link href="/" className="mb-4 flex items-center gap-2.5">
               <BrandLogo tone="light" />
@@ -49,13 +56,7 @@ export default function Footer() {
             <p className="text-sm text-slate-300 leading-relaxed">
               {t("footer.description")}
             </p>
-          </div>
-
-          <div>
-            <h4 className="text-base font-bold text-white mb-4">
-              Contatti
-            </h4>
-            <div className="space-y-2.5 text-sm text-slate-300">
+            <div className="mt-6 space-y-2.5 text-sm text-slate-300">
               <div className="flex items-start gap-2">
                 <MapPin className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                 <div>
@@ -106,6 +107,21 @@ export default function Footer() {
 
           <div>
             <h4 className="text-base font-bold text-white mb-4">
+              Usi e guide
+            </h4>
+            <ul className="space-y-2">
+              {guideLinks.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className="text-sm text-slate-300 hover:text-white transition-colors">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="text-base font-bold text-white mb-4">
               {t("footer.info")}
             </h4>
             <ul className="space-y-2">
@@ -121,9 +137,21 @@ export default function Footer() {
 
           <div>
             <h4 className="text-base font-bold text-white mb-4">
-              {t("footer.payments")}
+              Serve aiuto?
             </h4>
-            <div className="flex flex-col gap-1.5 mb-6">
+            <ul className="mb-7 space-y-2">
+              {helpLinks.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className="text-sm text-slate-300 hover:text-white transition-colors">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <h4 className="text-base font-bold text-white mb-3">
+              Pagamenti
+            </h4>
+            <div className="flex flex-col gap-1.5">
               {[
                 "Carta di credito e debito (Stripe)",
                 "Apple Pay & Google Pay",
@@ -135,17 +163,6 @@ export default function Footer() {
                 </span>
               ))}
             </div>
-            <h4 className="text-base font-bold text-white mb-3">
-              Piattaforma
-            </h4>
-            <a
-              href={SITE.parentUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sm text-slate-300 hover:text-white transition-colors"
-            >
-              {SITE.parentName}
-            </a>
           </div>
         </div>
       </div>

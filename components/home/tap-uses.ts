@@ -16,24 +16,6 @@ export type TapUse = {
 
 export const TAP_USES: TapUse[] = [
   {
-    id: "recensioni",
-    slug: "tag-nfc-ntag213-38mm",
-    guide: "/soluzioni/recensioni-google-nfc",
-    title: { it: "Recensioni e menu", en: "Reviews and menus", fr: "Avis et menus", es: "Reseñas y menús" },
-    text: {
-      it: "Il cliente tocca il tag sul tavolo e lascia una recensione o apre il menu.",
-      en: "Customers tap the tag on the table to leave a review or open the menu.",
-      fr: "Le client touche le tag sur la table pour laisser un avis ou ouvrir le menu.",
-      es: "El cliente toca el tag de la mesa y deja una reseña o abre el menú.",
-    },
-    screen: {
-      kind: "stars",
-      heading: { it: "Com'è andata?", en: "How was it?", fr: "Ça vous a plu ?", es: "¿Qué tal ha ido?" },
-      detail: { it: "Il tuo locale", en: "Your venue", fr: "Votre établissement", es: "Tu local" },
-      action: { it: "Scrivi una recensione", en: "Write a review", fr: "Écrire un avis", es: "Escribir una reseña" },
-    },
-  },
-  {
     id: "biglietto",
     slug: "tessere-nfc-pvc-ntag213",
     guide: "/soluzioni/biglietti-da-visita-nfc",
@@ -49,6 +31,24 @@ export const TAP_USES: TapUse[] = [
       heading: { it: "Il tuo nome", en: "Your name", fr: "Votre nom", es: "Tu nombre" },
       detail: { it: "Ruolo e azienda", en: "Role and company", fr: "Poste et entreprise", es: "Cargo y empresa" },
       action: { it: "Salva contatto", en: "Save contact", fr: "Enregistrer", es: "Guardar contacto" },
+    },
+  },
+  {
+    id: "recensioni",
+    slug: "tag-nfc-ntag213-38mm",
+    guide: "/soluzioni/recensioni-google-nfc",
+    title: { it: "Recensioni e menu", en: "Reviews and menus", fr: "Avis et menus", es: "Reseñas y menús" },
+    text: {
+      it: "Il cliente tocca il tag sul tavolo e lascia una recensione o apre il menu.",
+      en: "Customers tap the tag on the table to leave a review or open the menu.",
+      fr: "Le client touche le tag sur la table pour laisser un avis ou ouvrir le menu.",
+      es: "El cliente toca el tag de la mesa y deja una reseña o abre el menú.",
+    },
+    screen: {
+      kind: "stars",
+      heading: { it: "Com'è andata?", en: "How was it?", fr: "Ça vous a plu ?", es: "¿Qué tal ha ido?" },
+      detail: { it: "Il tuo locale", en: "Your venue", fr: "Votre établissement", es: "Tu local" },
+      action: { it: "Scrivi una recensione", en: "Write a review", fr: "Écrire un avis", es: "Escribir una reseña" },
     },
   },
   {

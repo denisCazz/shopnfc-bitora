@@ -67,6 +67,53 @@ export function qualifiesForFreeShipping(productsGross: number, zone: ShippingZo
   return FREE_SHIPPING_ZONES.includes(zone) && productsGross >= FREE_SHIPPING_THRESHOLD;
 }
 
+/**
+ * Conto completo di una riga: merce, stampa, spedizione Italia e totale (tutto IVA inclusa).
+ * Usa le stesse regole del checkout, così l'esempio in vetrina è il prezzo che si paga.
+ */
+export function orderBreakdown(opts: {
+  /** Prezzo unitario della merce, senza stampa. */
+  goodsUnit: number;
+  printSurcharge?: number;
+  quantity: number;
+  volumeEligible: boolean;
+  shippingFrom: number;
+}) {
+  const surcharge = opts.printSurcharge ?? 0;
+  const fullUnit = roundMoney(opts.goodsUnit + surcharge);
+  const unit = opts.volumeEligible ? volumeUnitPrice(fullUnit, opts.quantity, surcharge) : fullUnit;
+  const subtotal = roundMoney(unit * opts.quantity);
+  const print = roundMoney(surcharge * opts.quantity);
+  const shipping = qualifiesForFreeShipping(subtotal, "italy") ? 0 : opts.shippingFrom;
+  const total = roundMoney(subtotal + shipping);
+  return {
+    unit,
+    fullUnit,
+    goods: roundMoney(subtotal - print),
+    print,
+    subtotal,
+    shipping,
+    total,
+    perPiece: roundMoney(total / opts.quantity),
+  };
+}
+
+/** Quantità più bassa con cui questo solo prodotto raggiunge la spedizione gratuita (null se irraggiungibile). */
+export function freeShippingQuantity(opts: {
+  goodsUnit: number;
+  printSurcharge?: number;
+  minQuantity: number;
+  volumeEligible: boolean;
+  maxQuantity?: number;
+}): number | null {
+  if (!(opts.goodsUnit > 0)) return null;
+  const limit = opts.maxQuantity ?? 5000;
+  for (let q = opts.minQuantity; q <= limit; q++) {
+    if (orderBreakdown({ ...opts, quantity: q, shippingFrom: 0 }).subtotal >= FREE_SHIPPING_THRESHOLD) return q;
+  }
+  return null;
+}
+
 /** Somma le quantità per prodotto: righe diverse dello stesso prodotto contano insieme per la fascia. */
 export function quantityByProduct(items: { id: number; quantity: number }[]): Map<number, number> {
   const map = new Map<number, number>();

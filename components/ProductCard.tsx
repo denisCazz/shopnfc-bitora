@@ -13,7 +13,7 @@ import { productNeedsPrintOption } from "@/lib/print-options";
 import { minQuantityForProduct } from "@/lib/min-quantity";
 import PriceDisplay from "@/components/PriceDisplay";
 import { useCatalogDisplayPrice } from "@/lib/use-catalog-display-price";
-import { minOrderTotal } from "@/lib/volume-pricing";
+import { isVolumeEligible, minOrderTotal, VOLUME_TIERS, volumeUnitPrice } from "@/lib/volume-pricing";
 
 export default function ProductCard({
   product,
@@ -42,6 +42,10 @@ export default function ProductCard({
 
 
   const outOfStock = product.stockQuantity !== undefined && product.stockQuantity <= 0;
+  // Miglior prezzo a volume, solo se la quantità è davvero disponibile
+  const bestTier = isVolumeEligible(minQuantity, Boolean(dealerDiscount))
+    ? VOLUME_TIERS.filter((tier) => !product.stockQuantity || tier.minQty <= product.stockQuantity).at(-1)
+    : undefined;
 
   const needsBoardOption = productNeedsBoardProgrammingOption({
     categorySlug: product.categorySlug,
@@ -183,6 +187,13 @@ export default function ProductCard({
                   )}`
                 : t("card.single")}
             </p>
+            {bestTier && (
+              <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                {t("card.volume_from")
+                  .replace("{price}", formatCatalogPrice(volumeUnitPrice(product.price, bestTier.minQty)))
+                  .replace("{n}", String(bestTier.minQty))}
+              </p>
+            )}
           </div>
         </div>
       </Link>
