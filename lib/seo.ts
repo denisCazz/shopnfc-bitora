@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SITE } from "@/lib/site";
+import { productBrandName } from "@/lib/product-seo";
 import { minOrderTotal } from "@/lib/volume-pricing";
 
 const DEFAULT_OG_IMAGE = "/nfc.png";
@@ -84,12 +85,18 @@ export function breadcrumbJsonLd(items: BreadcrumbItem[]) {
   };
 }
 
+/** Identificativo unico del negozio: tutte le pagine rimandano alla stessa entità. */
+const ORGANIZATION_ID = absoluteUrl("/#organization");
+
 export function organizationJsonLd() {
   return {
     "@context": "https://schema.org",
-    "@type": "Organization",
-    name: SITE.legalName,
-    url: SITE.url,
+    "@type": "OnlineStore",
+    "@id": ORGANIZATION_ID,
+    name: SITE.name,
+    legalName: SITE.legalName,
+    vatID: `IT${SITE.vat}`,
+    url: absoluteUrl("/"),
     logo: absoluteUrl(SITE.logo),
     email: SITE.email,
     telephone: SITE.phoneTel,
@@ -100,7 +107,7 @@ export function organizationJsonLd() {
       postalCode: "10022",
       addressCountry: "IT",
     },
-    sameAs: [SITE.parentUrl],
+    parentOrganization: { "@type": "Organization", name: "Bitora", url: `${SITE.parentUrl}/` },
   };
 }
 
@@ -109,8 +116,8 @@ export function websiteJsonLd() {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: SITE.name,
-    url: SITE.url,
-    publisher: { "@type": "Organization", name: SITE.legalName },
+    url: absoluteUrl("/"),
+    publisher: { "@id": ORGANIZATION_ID },
   };
 }
 
@@ -129,6 +136,8 @@ export interface ProductSchemaInput {
   shippingCost: number;
   inStock: boolean;
   categoryName?: string;
+  /** Chip montati: il produttore del chip va qui, non nel marchio del prodotto. */
+  chips?: { name: string; memory?: string | null }[];
 }
 
 export function productJsonLd(input: ProductSchemaInput) {
@@ -144,10 +153,15 @@ export function productJsonLd(input: ProductSchemaInput) {
     image: images,
     sku: sku && sku.toLowerCase() !== "null" ? sku : undefined,
     gtin13: gtin && gtin.length === 13 ? gtin : undefined,
-    brand: input.brand
-      ? { "@type": "Brand", name: input.brand }
-      : { "@type": "Brand", name: SITE.name },
+    brand: { "@type": "Brand", name: productBrandName(input.brand) },
     category: input.categoryName,
+    additionalProperty: input.chips?.length
+      ? input.chips.map((chip) => ({
+          "@type": "PropertyValue",
+          name: "Chip NFC",
+          value: chip.memory ? `${chip.name}, ${chip.memory}` : chip.name,
+        }))
+      : undefined,
     offers: {
       "@type": "Offer",
       url: absoluteUrl(`/products/${input.slug}`),
@@ -166,7 +180,7 @@ export function productJsonLd(input: ProductSchemaInput) {
       availability: input.inStock
         ? "https://schema.org/InStock"
         : "https://schema.org/OutOfStock",
-      seller: { "@type": "Organization", name: SITE.legalName },
+      seller: { "@type": "OnlineStore", "@id": ORGANIZATION_ID, name: SITE.name },
       shippingDetails: {
         "@type": "OfferShippingDetails",
         shippingRate: {

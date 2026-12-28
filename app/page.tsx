@@ -13,9 +13,9 @@ import { getItalyShippingFrom } from "@/lib/shipping";
 export const revalidate = 300;
 
 export const metadata = buildPageMetadata({
-  title: "Tag, card e lettori NFC per aziende",
+  title: "Tag e tessere NFC personalizzati col tuo logo",
   description:
-    "NFC Facile: sticker, tessere, braccialetti, tag industriali, gadget e lettori. Programmazione inclusa. Spedizione soggetta a disponibilità, solitamente entro 7 giorni.",
+    "Stampiamo e programmiamo tag, tessere e braccialetti NFC col tuo logo, da 10 pezzi. Programmazione inclusa, sconti per quantità e spedizione in tutta Italia.",
   path: "/",
 });
 

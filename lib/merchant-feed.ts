@@ -1,4 +1,5 @@
 import { getProducts, type ProductWithCategory } from "@/lib/products";
+import { productBrandName } from "@/lib/product-seo";
 import { SITE } from "@/lib/site";
 import { calculateShippingCost, getShippingConfig, type ShippingConfig } from "@/lib/shipping";
 import { minOrderTotal } from "@/lib/volume-pricing";
@@ -63,7 +64,7 @@ export function buildMerchantFeedItems(products: ProductWithCategory[], shipping
     const availability = product.stockQuantity >= minQuantity ? "in_stock" : "out_of_stock";
     const price = `${minOrderTotal(product.price, minQuantity).toFixed(2)} EUR`;
     const lotWeight = Math.max((product.weight ?? 0) * minQuantity, 0.01);
-    const brand = (product.brand || SITE.name).trim();
+    const brand = productBrandName(product.brand);
     const mpn = product.sku?.trim() || `BITORA-${product.id}`;
     const gtin = product.ean13?.trim() && product.ean13.trim().length >= 8 ? product.ean13.trim() : null;
     const productType = `NFC > ${product.category}`;

@@ -25,6 +25,7 @@ import ProductImageCarousel from "@/components/ProductImageCarousel";
 import { quoteFormatForCategory } from "@/lib/quote-request";
 import { Sparkles } from "lucide-react";
 import { buildPageMetadata, breadcrumbJsonLd, productJsonLd } from "@/lib/seo";
+import { productMetaDescription } from "@/lib/product-seo";
 import JsonLd from "@/components/JsonLd";
 import DeliveryEstimate from "@/components/product/DeliveryEstimate";
 import BuyBoxTrust from "@/components/product/BuyBoxTrust";
@@ -48,14 +49,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const product = await getProductBySlug(slug);
   if (!product) return { title: "Prodotto non trovato" };
   const title = product.metaTitle?.trim() || product.name;
-  const description =
-    product.metaDescription?.trim() ||
-    product.descriptionShort ||
-    product.description ||
-    `${product.name} — tag NFC per aziende su NFC Facile.`;
   return buildPageMetadata({
     title,
-    description,
+    description: productMetaDescription(product),
     path: `/products/${slug}`,
     image: product.image,
   });
@@ -85,7 +81,7 @@ export default async function ProductDetailPage({
 
   const productName = product.name_it || product.name;
   const quoteFormat = quoteFormatForCategory(product.categorySlug);
-  const productDescription = product.descriptionShort || product.description;
+  const productDescription = product.description || product.descriptionShort;
   const inStock = product.stockQuantity > 0;
   const useCase = getUseCaseForProduct(product.slug);
 
@@ -111,6 +107,7 @@ export default async function ProductDetailPage({
             shippingCost,
             inStock,
             categoryName: product.category,
+            chips: compatibleStoves.map((c) => ({ name: c.nameIt, memory: c.memory })),
           }),
         ]}
       />
