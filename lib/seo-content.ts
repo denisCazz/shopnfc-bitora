@@ -263,7 +263,7 @@ export const CHIP_SEO: Record<string, ChipSeoContent> = {
     specs: [
       { label: "Standard", value: "NFC Forum Type 2, ISO 14443-A" },
       { label: "Memoria utente", value: "144 byte" },
-      { label: "Riscritture", value: "Circa 10.000 cicli" },
+      { label: "Riscritture", value: "Almeno 100.000, dichiarate da NXP" },
       { label: "Sicurezza", value: "Password protection opzionale" },
     ],
     useCases: ["Marketing e lead generation", "Biglietti da visita digitali", "Etichettatura prodotti", "Eventi e fiere"],
@@ -278,7 +278,7 @@ export const CHIP_SEO: Record<string, ChipSeoContent> = {
     specs: [
       { label: "Standard", value: "NFC Forum Type 2, ISO 14443-A" },
       { label: "Memoria utente", value: "888 byte" },
-      { label: "Riscritture", value: "Circa 10.000 cicli" },
+      { label: "Riscritture", value: "Almeno 100.000, dichiarate da NXP" },
       { label: "Compatibilità", value: "Android e iPhone (NFC)" },
     ],
     useCases: ["Campagne con contenuti estesi", "Multi-record NDEF", "Programmi fedeltà", "Documentazione on-tag"],

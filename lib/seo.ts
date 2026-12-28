@@ -30,6 +30,8 @@ export interface PageMetadataInput {
   path: string;
   image?: string | null;
   noIndex?: boolean;
+  /** Solo per gli articoli: date ISO di prima pubblicazione e ultimo aggiornamento. */
+  article?: { publishedTime: string; modifiedTime: string };
 }
 
 export function buildPageMetadata({
@@ -38,6 +40,7 @@ export function buildPageMetadata({
   path,
   image,
   noIndex = false,
+  article,
 }: PageMetadataInput): Metadata {
   const url = absoluteUrl(path);
   const ogImage = image || DEFAULT_OG_IMAGE;
@@ -49,7 +52,7 @@ export function buildPageMetadata({
     description,
     alternates: { canonical: url },
     openGraph: {
-      type: "website",
+      ...(article ? { type: "article" as const, ...article } : { type: "website" as const }),
       locale: "it_IT",
       url,
       siteName: SITE.name,
@@ -284,5 +287,33 @@ export function faqPageJsonLd(faqs: { question: string; answer: string }[]) {
       name: faq.question,
       acceptedAnswer: { "@type": "Answer", text: faq.answer },
     })),
+  };
+}
+
+export interface ArticleSchemaInput {
+  headline: string;
+  description: string;
+  path: string;
+  image: string;
+  publishedAt: string;
+  updatedAt: string;
+  sources: readonly { url: string }[];
+}
+
+export function articleJsonLd(input: ArticleSchemaInput) {
+  const publisher = { "@type": "OnlineStore", "@id": ORGANIZATION_ID, name: SITE.name, url: absoluteUrl("/") };
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: input.headline,
+    description: input.description,
+    image: absoluteUrl(input.image),
+    inLanguage: "it",
+    mainEntityOfPage: absoluteUrl(input.path),
+    datePublished: input.publishedAt,
+    dateModified: input.updatedAt,
+    author: publisher,
+    publisher,
+    citation: input.sources.map((s) => s.url),
   };
 }

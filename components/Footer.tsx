@@ -30,6 +30,7 @@ const catalogLinks = [
 ];
 
 const guideLinks = [
+  { href: "/guide", label: "Guide ai tag NFC" },
   ...USE_CASES.map((u) => ({ href: `/soluzioni/${u.slug}`, label: u.label })),
   { href: "/tag-nfc", label: "Tag NFC per aziende" },
   { href: "/tag-nfc-personalizzati", label: "Tag NFC personalizzati" },
