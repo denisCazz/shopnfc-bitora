@@ -9,6 +9,7 @@ import PriceDisplay from "@/components/PriceDisplay";
 import ProductRow from "@/components/ProductRow";
 import { getUser } from "@/lib/auth";
 import { getCardProductsBySlug } from "@/lib/card-product";
+import { guideLinksForUseCase } from "@/lib/guides";
 import { breadcrumbJsonLd, buildPageMetadata, collectionPageJsonLd, faqPageJsonLd } from "@/lib/seo";
 import { getUseCase, USE_CASES } from "@/lib/use-cases";
 import { whatsappUrl } from "@/lib/whatsapp";
@@ -37,6 +38,7 @@ export default async function UseCasePage({ params }: Params) {
   const [user, products] = await Promise.all([getUser(), getCardProductsBySlug(useCase.productSlugs)]);
   const main = products[0];
   const path = `/soluzioni/${useCase.slug}`;
+  const guides = guideLinksForUseCase(useCase.slug);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -140,6 +142,18 @@ export default async function UseCasePage({ params }: Params) {
                 </li>
               ))}
             </ul>
+            {guides.length > 0 && (
+              <>
+                <h3 className="mt-7 font-bold text-foreground">Guide utili</h3>
+                <ul className="mt-2 space-y-1.5 text-sm">
+                  {guides.map((g) => (
+                    <li key={g.href}>
+                      <Link href={g.href} className="text-accent underline-offset-4 hover:underline">{g.label}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
           </section>
           <section>
             <h2 className="text-xl font-bold text-foreground">Domande frequenti</h2>

@@ -39,6 +39,9 @@ export default function ProductSpecs({
             <LocalizedText it={c.nameIt} en={c.nameEn ?? undefined} fr={c.nameFr ?? undefined} es={c.nameEs ?? undefined} fallback={c.nameIt} />
           </Link>
         ))}
+        <Link href="/guide/quale-chip-nfc-scegliere" className="text-muted underline underline-offset-4 hover:text-accent">
+          Quale chip scegliere
+        </Link>
       </span>,
     ]);
   }

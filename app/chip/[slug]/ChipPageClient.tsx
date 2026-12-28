@@ -104,6 +104,11 @@ export default function ChipPageClient({
                 <div>
                   <h2 className="text-lg font-semibold text-foreground mb-3">Informazioni sul chip</h2>
                   <p>{seoContent.intro}</p>
+                  <p className="mt-2">
+                    <Link href="/guide/quale-chip-nfc-scegliere" className="text-accent hover:underline">
+                      Confronta i chip nella guida
+                    </Link>
+                  </p>
                 </div>
 
                 <div>

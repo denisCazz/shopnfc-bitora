@@ -11,6 +11,7 @@ import type { Product } from "@/data/products";
 import type { Category } from "@/data/categories";
 import { useLocale } from "@/lib/locale-context";
 import type { AuthUser } from "@/lib/auth";
+import { guideLinksForCategory } from "@/lib/guides";
 import type { CategorySeoContent } from "@/lib/seo-content";
 import SeoContentBlock from "@/components/SeoContentBlock";
 
@@ -108,10 +109,10 @@ export default function CategoryPageClient({
                 applicationsTitle={seoContent.applicationsTitle}
                 applications={seoContent.applications}
                 faq={seoContent.faq}
-                relatedLinks={seoContent.relatedSlugs.map((s) => ({
+                relatedLinks={[...guideLinksForCategory(category.slug), ...seoContent.relatedSlugs.map((s) => ({
                   href: s === "tag-nfc-personalizzati" ? "/tag-nfc-personalizzati" : s.startsWith("ntag") ? `/chip/${s}` : `/categories/${s}`,
                   label: RELATED_LABELS[s] || s,
-                }))}
+                }))]}
               />
             )}
           </div>

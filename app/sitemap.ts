@@ -4,6 +4,7 @@ import { getDb } from "@/db";
 import { products, categories, chips, productChips } from "@/db/schema";
 import { SITE } from "@/lib/site";
 import { USE_CASES } from "@/lib/use-cases";
+import { GUIDES } from "@/lib/guides";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = SITE.url.replace(/\/$/, "");
@@ -18,6 +19,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${siteUrl}/soluzioni/${u.slug}`,
       changeFrequency: "weekly" as const,
       priority: 0.9,
+    })),
+    { url: `${siteUrl}/guide`, changeFrequency: "monthly", priority: 0.7 },
+    ...GUIDES.map((g) => ({
+      url: `${siteUrl}/guide/${g.slug}`,
+      lastModified: g.updatedAt,
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
     })),
     { url: `${siteUrl}/assistente`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${siteUrl}/preventivo`, changeFrequency: "monthly", priority: 0.8 },
