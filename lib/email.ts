@@ -1,6 +1,7 @@
 import { Resend } from "resend";
 import { formatOrderNumber } from "@/lib/order-number";
 import { SITE } from "@/lib/site";
+import { greetingName } from "@/lib/spam-guard";
 
 export type SendEmailResult = { ok: boolean; error?: string };
 
@@ -639,7 +640,7 @@ export async function sendQuoteRequestEmails(data: QuoteRequestEmailData): Promi
             <p style="margin: 6px 0 0; color: #7dd3fc; font-size: 13px;">Rif. ${escapeHtml(data.quoteId)}</p>
           </div>
           <div style="padding: 24px; border: 1px solid #e5e7eb; border-top: none; border-radius: 0 0 12px 12px;">
-            <p>Ciao <strong>${escapeHtml(data.name)}</strong>,</p>
+            <p>Ciao${greetingName(data.name) ? ` <strong>${escapeHtml(greetingName(data.name))}</strong>` : ""},</p>
             <p>grazie! Abbiamo ricevuto la tua richiesta per <strong>${data.quantity} pz — ${escapeHtml(data.format)}</strong>.</p>
             <p><strong>Cosa succede ora:</strong></p>
             <ol style="padding-left: 18px; line-height: 1.6;">
@@ -759,7 +760,7 @@ export async function sendEmailVerificationEmail({
             <h1 style="margin: 0; color: white; font-size: 20px;">✉️ Conferma la tua email</h1>
           </div>
           <div style="padding: 24px; border: 1px solid #e5e7eb; border-top: none; border-radius: 0 0 12px 12px;">
-            <p>Ciao${name ? ` <strong>${escapeHtml(name)}</strong>` : ""},</p>
+            <p>Ciao${greetingName(name) ? ` <strong>${escapeHtml(greetingName(name))}</strong>` : ""},</p>
             <p>Grazie per esserti registrato su ${SITE.name}! Clicca il pulsante qui sotto per confermare il tuo indirizzo email e attivare il tuo account.</p>
             <p style="text-align: center; margin: 32px 0;">
               <a href="${verificationUrl}" style="display: inline-block; padding: 14px 28px; background: #0369a1; color: white; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 15px;">Conferma email</a>
@@ -828,7 +829,7 @@ export async function sendPasswordResetEmail({
             <h1 style="margin: 0; color: white; font-size: 20px;">🔑 Reimposta password</h1>
           </div>
           <div style="padding: 24px; border: 1px solid #e5e7eb; border-top: none; border-radius: 0 0 12px 12px;">
-            <p>Ciao${name ? ` <strong>${escapeHtml(name)}</strong>` : ""},</p>
+            <p>Ciao${greetingName(name) ? ` <strong>${escapeHtml(greetingName(name))}</strong>` : ""},</p>
             <p>Hai richiesto di reimpostare la password del tuo account ${SITE.name}. Clicca il pulsante qui sotto per procedere.</p>
             <p style="text-align: center; margin: 32px 0;">
               <a href="${resetUrl}" style="display: inline-block; padding: 14px 28px; background: #0369a1; color: white; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 15px;">Reimposta password</a>

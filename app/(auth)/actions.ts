@@ -2,6 +2,7 @@
 
 import bcrypt from "bcryptjs";
 import { eq } from "drizzle-orm";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { signIn, signOut } from "@/auth";
 import { getDb } from "@/db";
@@ -9,10 +10,22 @@ import { appUsers, profiles, dealerProfiles } from "@/db/schema";
 import { sendDealerRegistrationNotification, sendEmailVerificationEmail, sendPasswordResetEmail } from "@/lib/email";
 import { signPayload, verifyPayload } from "@/lib/signed-payload";
 import { isValidEuVatNumber, countryCodeFromEuVat } from "@/lib/italian-vat";
+import { ipFromHeaders, isRateLimited } from "@/lib/spam-guard";
 
 const SALT = 10;
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://shopnfc.bitora.it";
+
+const HOUR_MS = 60 * 60_000;
+const TOO_MANY = "Troppi tentativi. Riprova tra un'ora o scrivici su WhatsApp.";
+
+/** Queste azioni spediscono email a un indirizzo scritto da chiunque. */
+async function tooManyFromIp(action: string, max: number): Promise<boolean> {
+  const ip = ipFromHeaders(await headers());
+  const limited = isRateLimited(`${action}:ip:${ip}`, max, HOUR_MS);
+  if (limited) console.warn(`[spam-guard] ${action} bloccato: ip-rate-limit ip=${ip}`);
+  return limited;
+}
 
 function normalizeEmail(email: string) {
   return email.trim().toLowerCase();
@@ -57,6 +70,7 @@ export async function login(formData: FormData) {
 }
 
 export async function register(formData: FormData) {
+  if (await tooManyFromIp("register", 8)) return { error: TOO_MANY };
   const email = normalizeEmail(formData.get("email") as string);
   const password = formData.get("password") as string;
   const firstName = (formData.get("firstName") as string) || "";
@@ -106,6 +120,7 @@ export async function logout() {
 }
 
 export async function registerDealer(formData: FormData): Promise<{ error: string } | void> {
+  if (await tooManyFromIp("register", 8)) return { error: TOO_MANY };
   const email = normalizeEmail(formData.get("email") as string);
   const password = formData.get("password") as string;
   const firstName = (formData.get("firstName") as string) || "";
@@ -177,7 +192,11 @@ export async function registerDealer(formData: FormData): Promise<{ error: strin
 }
 
 export async function resendVerificationEmail(email: string): Promise<{ success?: boolean; error?: string }> {
+  if (await tooManyFromIp("resend-verification", 10)) return { error: TOO_MANY };
   const normalizedEmail = normalizeEmail(email);
+  if (isRateLimited(`resend-verification:email:${normalizedEmail}`, 3, HOUR_MS)) {
+    return { error: TOO_MANY };
+  }
   const db = getDb();
 
   const user = await db
@@ -207,7 +226,11 @@ export async function resendVerificationEmail(email: string): Promise<{ success?
 }
 
 export async function requestPasswordReset(formData: FormData): Promise<{ success: boolean; error?: string }> {
+  if (await tooManyFromIp("password-reset", 10)) return { success: false, error: TOO_MANY };
   const email = normalizeEmail(formData.get("email") as string);
+  if (isRateLimited(`password-reset:email:${email}`, 3, HOUR_MS)) {
+    return { success: false, error: TOO_MANY };
+  }
   const db = getDb();
 
   const user = await db
