@@ -32,6 +32,8 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
     qualities: [75, 85, 90, 95],
+    // Il VPS ospita altri siti: senza limite Next può usare metà del disco libero.
+    maximumDiskCacheSize: 500_000_000,
     dangerouslyAllowSVG: true,
     contentDispositionType: "attachment",
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
