@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { sendToCaller } from "@/lib/caller-inbound";
 import { sendQuoteRequestEmails } from "@/lib/email";
+import { spamReason } from "@/lib/spam-guard";
 import {
   QUOTE_FORMATS,
   QUOTE_FORMAT_LABELS,
@@ -78,6 +79,12 @@ export async function POST(req: NextRequest) {
   const productName = field(fd, "productName", 200);
   const locale = field(fd, "locale", 5) || "it";
   const quantity = Math.floor(Number(field(fd, "quantity", 10)));
+
+  const spam = spamReason(name, [company, notes, productName, programmingValue]);
+  if (spam) {
+    console.warn(`[spam-guard] preventivo bloccato: ${spam} ip=${clientIp(req)}`);
+    return NextResponse.json({ ok: true, quoteId: makeQuoteId() });
+  }
 
   if (!name) return bad("Inserisci il tuo nome.");
   if (!EMAIL_RE.test(email)) return bad("Inserisci un indirizzo email valido.");
