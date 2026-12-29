@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { unlink } from "fs/promises";
-import path from "path";
 import { asc, eq } from "drizzle-orm";
 import { getUser } from "@/lib/auth";
 import { getDb } from "@/db";
 import { productImages, products } from "@/db/schema";
+import { productImagePathFromUrl } from "@/lib/product-images";
 
 export async function POST(req: NextRequest) {
   const user = await getUser();
@@ -39,10 +39,8 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    if (image.imageUrl.startsWith("/uploads/")) {
-      const filePath = path.join(process.cwd(), "public", image.imageUrl);
-      await unlink(filePath);
-    }
+    const filePath = productImagePathFromUrl(image.imageUrl);
+    if (filePath) await unlink(filePath);
   } catch {
     // ignore
   }

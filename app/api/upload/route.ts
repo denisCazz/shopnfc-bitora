@@ -5,10 +5,9 @@ import { desc, eq } from "drizzle-orm";
 import { getUser } from "@/lib/auth";
 import { getDb } from "@/db";
 import { productImages, products } from "@/db/schema";
+import { PRODUCT_IMAGE_EXT, productImagePath, productImageUrl } from "@/lib/product-images";
 
-const UPLOAD_DIR = path.join(process.cwd(), "public", "uploads", "products");
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
-const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
 export async function POST(req: NextRequest) {
   const user = await getUser();
@@ -27,7 +26,8 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  if (!ALLOWED_TYPES.includes(file.type)) {
+  const ext = PRODUCT_IMAGE_EXT[file.type];
+  if (!ext) {
     return NextResponse.json(
       { error: "Formato non supportato. Usa JPG, PNG, WebP o GIF." },
       { status: 400 }
@@ -41,16 +41,16 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const ext = path.extname(file.name).toLowerCase() || ".jpg";
   const safeName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}${ext}`;
   const bytes = new Uint8Array(await file.arrayBuffer());
-  const pid = parseInt(productId, 10);
-
-  const productDir = path.join(UPLOAD_DIR, productId);
-  await mkdir(productDir, { recursive: true });
-  const filePath = path.join(productDir, safeName);
+  const pid = Number(productId);
+  const filePath = productImagePath(pid, safeName);
+  if (!filePath) {
+    return NextResponse.json({ error: "Prodotto non valido" }, { status: 400 });
+  }
+  await mkdir(path.dirname(filePath), { recursive: true });
   await writeFile(filePath, bytes);
-  const imageUrl = `/uploads/products/${productId}/${safeName}`;
+  const imageUrl = productImageUrl(pid, safeName);
 
   const db = getDb();
   const [last] = await db
