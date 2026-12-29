@@ -41,7 +41,9 @@ COPY --from=build /app/.next/static ./.next/static
 COPY --from=build /app/public ./public
 COPY --from=build /app/db/migrations ./db/migrations
 COPY --from=build /app/scripts/migrate-deploy.mjs ./scripts/migrate-deploy.mjs
-RUN mkdir -p /app/storage/quotes /app/storage/graphics /app/storage/receipts && chown -R nextjs:nodejs /app/storage
+# .next: Next scrive qui le immagini ottimizzate e le pagine rigenerate (ISR).
+RUN mkdir -p /app/.next/cache /app/storage/quotes /app/storage/graphics /app/storage/receipts && \
+    chown -R nextjs:nodejs /app/.next /app/storage
 
 USER nextjs
 EXPOSE 3000
